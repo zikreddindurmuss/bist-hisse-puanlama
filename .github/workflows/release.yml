@@ -1,0 +1,47 @@
+# v ile başlayan bir etiket (ör. v3.3.0) push edildiğinde çalışır:
+# betiği kontrol eder, Claude'a yüklenecek ZIP'i hazırlar ve sürümü
+# CHANGELOG.md'deki ilgili bölümle yayımlar.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: scripts/puanla.py SKILL.md'deki betikle aynı mı
+        run: |
+          python3 - <<'EOF'
+          s = open('SKILL.md', encoding='utf-8').read()
+          a = s.index('```python\n', s.index('## Ek: puanla.py')) + 10
+          b = s.index('\n```', a)
+          ayni = s[a:b].strip() == open('scripts/puanla.py', encoding='utf-8').read().strip()
+          assert ayni, "scripts/puanla.py, SKILL.md sonundaki betikle aynı değil"
+          EOF
+
+      - name: Örnek testleri çalıştır
+        run: |
+          for f in examples/test-*.json; do python3 scripts/puanla.py "$f" > /dev/null; done
+
+      - name: ZIP ve sürüm notunu hazırla
+        run: |
+          mkdir -p dist/bist-hisse-puanlama
+          cp SKILL.md dist/bist-hisse-puanlama/
+          (cd dist && zip -r bist-hisse-puanlama.zip bist-hisse-puanlama)
+          V="${GITHUB_REF_NAME#v}"
+          awk -v v="$V" '/^## /{p=($2==v)} p' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then echo "CHANGELOG.md içinde $V bölümü bulunamadı" >&2; exit 1; fi
+
+      - name: Sürümü yayımla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/bist-hisse-puanlama.zip \
+            --title "$GITHUB_REF_NAME" --notes-file notes.md
