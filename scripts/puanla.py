@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BIST hisse puanlama v3.2.2. Kullanım: python3 puanla.py girdi.json
+"""BIST hisse puanlama v3.3.0. Kullanım: python3 puanla.py girdi.json
 
 Girdi: tek şirket için bir JSON nesnesi ya da nesnelerden oluşan bir liste.
 Bilinmeyen değerler null bırakılır; betik eksik ağırlığı kendisi hesaplar.
@@ -267,13 +267,23 @@ def puanla(d):
 
     # Kâr kalitesi (3.13; puanı etkilemez): faaliyet kârı ÷ vergi öncesi kâr ve net kâr ÷ vergi öncesi kâr
     fko = d.get("faaliyet_kari_orani")
+    iko = d.get("istirak_kari_orani")  # 3.13: özkaynak yöntemiyle değerlenen yatırımların kârı ÷ vergi öncesi kâr
+    istirak = iko is not None and iko >= 0.5
     if fko is not None and fko < 0.5:
         if fko > 0 and d.get("fk") and d["fk"] > 0:
             ek = f"Kâr faaliyet kârı düzeyinde olsaydı F/K yaklaşık {d['fk'] / fko:.1f} olurdu (yaklaşık; puana girmez)."
         else:
             ek = "Faaliyet kârı sıfır veya negatif; kârın tamamı faaliyet dışı kalemlerden geliyor."
-        notlar.append(f"UYARI: Kâr kalitesi düşük. Faaliyet kârı ÷ vergi öncesi kâr = %{fko * 100:.0f}; "
-                      f"kârın çoğu yatırım geliri, değerleme kazancı veya finansman gibi faaliyet dışı kalemlerden. {ek}")
+        if istirak:
+            kaynak = (f"kârın çoğu özkaynak yöntemiyle değerlenen iştiraklerden (iştirak kârı vergi öncesi kârın %{iko * 100:.0f}'i). "
+                      "Holdinglerde bu asıl iştir, ama nakit temettüyle gelmedikçe kâğıt üstünde kalır.")
+        else:
+            kaynak = "kârın çoğu yatırım geliri, değerleme kazancı veya finansman gibi faaliyet dışı kalemlerden."
+        notlar.append(f"UYARI: Kâr kalitesi düşük. Faaliyet kârı ÷ vergi öncesi kâr = %{fko * 100:.0f}; {kaynak} {ek}")
+    ino = d.get("istirak_nakit_orani")
+    if istirak and ino is not None:
+        notlar.append(f"Bilgi: Son 12 ayda iştiraklerden alınan nakit temettü, iştirak kârının %{ino * 100:.0f}'i"
+                      + ("; iştirak kârının çoğu nakde dönmüyor." if ino < 0.5 else ".") + " Puana girmez (3.13).")
     nvo = d.get("net_kar_vergi_oncesi_orani")
     if nvo is not None and nvo > 1.2 and d.get("fk") and d["fk"] > 0:
         notlar.append(f"UYARI: Kârın bir kısmı vergi gelirinden. Net kâr vergi öncesi kârın %{nvo * 100:.0f}'i (ertelenmiş vergi geliri vb.). "
@@ -289,6 +299,9 @@ def puanla(d):
     if bayat:
         notlar.append("UYARI: Veri güvenilirliği düşük (bayat veri): " + "; ".join(bayat) +
                       ". Rakamlar şirketin bugünkü durumunu yansıtmıyor olabilir.")
+    dsi = d.get("donem_sonrasi_islem")  # 3.12: bilanço tarihinden sonra imzalanan veya tamamlanan önemli alım/satım
+    if dsi:
+        notlar.append(f"UYARI: Dönem sonrası önemli işlem ({dsi}). Tablolar bu işlemi henüz yansıtmıyor; puana girmez (3.12).")
 
     # Fon yoğunlaşması (3.14)
     fy = d.get("fon_yogunlasma_orani")

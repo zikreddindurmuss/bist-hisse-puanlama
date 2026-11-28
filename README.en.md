@@ -65,7 +65,7 @@ In plain words (translated from the Turkish report): "The company is currently l
 | Consistency (10) | Profit record | 6 | Profitable years out of the last 5 |
 | | Dividend record | 4 | Years out of the same 5 with a cash dividend |
 
-All thresholds are written in [`SKILL.md`](SKILL.md) and in the script. Current version: **v3.2.2** ([changelog](CHANGELOG.md), in Turkish).
+All thresholds are written in [`SKILL.md`](SKILL.md) and in the script. Current version: **v3.3.0** ([changelog](CHANGELOG.md), in Turkish).
 
 ## Bands and vetoes
 
@@ -126,7 +126,7 @@ Banks, insurers, factoring and leasing companies, and holdings that consolidate 
 
 Done. In a new chat, type `THYAO'yu puanla`.
 
-### Claude Code
+### Claude Code (including the Code tab of the desktop app)
 
 Install into your personal skills folder with one command:
 
@@ -141,6 +141,39 @@ git clone https://github.com/zikreddindurmuss/bist-hisse-puanlama.git "$HOME\.cl
 ```
 
 To update, run `git pull` in that folder.
+
+**Automatic updates (optional).** Add a scheduled task that pulls the latest version from GitHub every day. It only takes fast-forward updates (`--ff-only`): it never overwrites your local changes, and if the update conflicts with them that day's update is skipped.
+
+On Windows PowerShell (daily at 09:00; if the computer is off at that time, it runs when it starts):
+
+```powershell
+$a = New-ScheduledTaskAction -Execute "git" -Argument "-C `"$HOME\.claude\skills\bist-hisse-puanlama`" pull --ff-only"
+$t = New-ScheduledTaskTrigger -Daily -At 9am
+$s = New-ScheduledTaskSettingsSet -StartWhenAvailable
+Register-ScheduledTask -TaskName "bist-hisse-puanlama guncelleme" -Action $a -Trigger $t -Settings $s
+```
+
+To remove it: `Unregister-ScheduledTask -TaskName "bist-hisse-puanlama guncelleme"`.
+
+On macOS and Linux (cron, daily at 09:00):
+
+```bash
+(crontab -l 2>/dev/null; echo '0 9 * * * git -C "$HOME/.claude/skills/bist-hisse-puanlama" pull --ff-only') | crontab -
+```
+
+**If you have already cloned the repo elsewhere** (e.g. to contribute), link the skill folder to that clone instead of keeping a second copy. Every change you make in the clone and every `git pull` then reaches Claude Code in the next session:
+
+```powershell
+New-Item -ItemType Junction -Path "$HOME\.claude\skills\bist-hisse-puanlama" -Target "C:\path\to\your\clone\bist-hisse-puanlama"
+```
+
+```bash
+ln -s /path/to/your/clone/bist-hisse-puanlama ~/.claude/skills/bist-hisse-puanlama
+```
+
+Removing the link does not delete the clone: `Remove-Item "$HOME\.claude\skills\bist-hisse-puanlama"` (Windows) or `rm ~/.claude/skills/bist-hisse-puanlama` (macOS, Linux).
+
+If you also uploaded the skill to the Claude app as a ZIP, Claude Code shows two skills with the same name and may pick the old one. To use only this installation in Claude Code, remove the uploaded copy under **Settings → Plugins**. The uploaded copy is not updated from GitHub; each new version has to be uploaded again as a ZIP.
 
 ## Usage
 

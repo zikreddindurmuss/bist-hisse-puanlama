@@ -1,5 +1,18 @@
 # Değişiklik günlüğü
 
+## 3.3.0 – 28 Kasım 2026
+ARSAN (Arsan Holding) analizinde bulunan açıklar. 14 hissenin puanı ve bandı aynı (test girdisinde yeni alanlar yok); ARSAN 41 → 43, bant aynı (Fırsat yok).
+- İmtiyaz kuralı (adım 4, serbest nakit akışı): diğer yatırım çıkışlarından şirket ve pay alımları (kontrol edinimi, bağlı ortaklıkta ilave pay, iştirak pay alımı) da düşülüyor. Finansal yatırım düzeltmesi bilançodaki artışla Fintables'taki türev ve finansal varlık alımı satırlarından büyük olanı. ARSAN'da 637 milyon TL'lik bağlı ortaklık pay alımı ve 299 milyon TL'lik türev çıkışı kuralı tetikleyip SNA verimini %1,0 yerine −%15,9 gösteriyordu. Şirket alımları olağan yolda da SNA'ya girmiyor. TAVHL'de son 12 ayda bu satırlar boş; etkilenmedi.
+- İştirak kârı (3.13): `istirak_kari_orani` (özkaynak yöntemi kârı ÷ vergi öncesi kâr) 0,5 ve üstündeyse kâr kalitesi uyarısı kaynağı iştirak kârı olarak yazıyor. `istirak_nakit_orani` (alınan nakit temettü ÷ iştirak kârı) bilgi satırı olarak gösteriliyor. Puana girmez.
+- Dönem sonrası önemli işlem (3.12): bilanço tarihinden sonra varlıkların %10'unu aşan alım veya satış `donem_sonrasi_islem` alanıyla uyarı satırına yazılıyor (ARSAN: Armadaş payının satışı). Puana girmez.
+- Hukuki risk taraması: KAP'taki "SPK İşlem Yasağı Nedeniyle Pay Duyurusu" bildirimlerinin onlarca şirketi birden etiketleyen genel MKK duyuruları olduğu, tek başına 3.11'i tetiklemediği yazıldı.
+- Konsolidasyon değişikliği (3.17): %15 eşiği işletme birleşmeleri dipnotuyla ölçülüyor; yalnızca varlık sıçramasına bakarak bayrak açılmıyor, doğrulanamazsa not ediliyor.
+- Sektör medyanı (3.5): verisi tamamen boş satırlar rakip sayısına katılmıyor (ör. DAGHL).
+- NAD iskontosu (3.15): iştiraklerin hiçbiri halka açık değilse ve holding NAD açıklamıyorsa iskonto hesaplanmıyor; defter değeri hesabı PD/DD'ye yeni bilgi eklemiyor.
+- Geri alınmış paylar (3.18): sermayenin %5'ini aşarsa raporda bilgi olarak yazılıyor; çarpanlar aynı kaynak ilkesi gereği toplam payla hesaplanmaya devam ediyor.
+- README (Claude Code kurulumu): zamanlanmış `git pull --ff-only` göreviyle otomatik güncelleme (Windows, macOS, Linux), repoyu başka klasöre klonlayanlar için skill klasörünü klona bağlama (junction / symlink) ve ZIP ile yüklenen kopyanın Claude Code'da aynı adlı ikinci skill olarak görünmesi notu eklendi.
+- İncelenip uygulanmayanlar: Fintables tablo kodu (3.2.2'de zaten düzeltilmişti); FAVÖK'teki diğer faaliyet gelirleri için ayrı uyarı (3.4 tanım farkı kontrolü ve 3.8 bunu kapsıyor); finans şirketi konsolide eden banka dışı holdingler için ayrı kural (adım 1'deki "payı küçük olan holdingler sanayi yoluyla" kuralı kapsıyor).
+
 ## 3.2.2 – 28 Kasım 2026
 Açıklama ve veri toplama düzeltmeleri. Puanlama kuralları değişmedi; 14 hissenin puanı ve bandı aynı.
 - Fintables finansal tablo kodu düzeltildi (adım 2): sayfa başlıkları "2026/9" ve alt satırda "E" olarak geldiği için eski kod hiçbir dönemi bulamıyor, kira ödemeleri ve işletme nakit akışı boş dönüyordu.

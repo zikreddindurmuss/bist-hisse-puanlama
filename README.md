@@ -65,7 +65,7 @@ Kısaca: "Şirket asıl işinden şu an zarar ediyor; tablolardaki kârın tamam
 | İstikrar (10) | Kâr istikrarı | 6 | Son 5 tam yılın kaçında kâr edildi |
 | | Temettü sürekliliği | 4 | Aynı 5 yılın kaçının kârından nakit temettü dağıtıldı |
 
-Bütün eşikler [`SKILL.md`](SKILL.md) dosyasında ve betikte yazılıdır. Güncel sürüm: **v3.2.2** ([değişiklik günlüğü](CHANGELOG.md)).
+Bütün eşikler [`SKILL.md`](SKILL.md) dosyasında ve betikte yazılıdır. Güncel sürüm: **v3.3.0** ([değişiklik günlüğü](CHANGELOG.md)).
 
 ## Bantlar ve vetolar
 
@@ -126,7 +126,7 @@ Ayrıca banka, sigorta, faktoring ve leasing şirketlerinde ve banka konsolide e
 
 Hazır. Yeni bir sohbette `THYAO'yu puanla` yazın.
 
-### Claude Code
+### Claude Code (masaüstü uygulamasındaki Code sekmesi dahil)
 
 Tek komutla kişisel skill klasörünüze kurun:
 
@@ -141,6 +141,39 @@ git clone https://github.com/zikreddindurmuss/bist-hisse-puanlama.git "$HOME\.cl
 ```
 
 Güncellemek için aynı klasörde `git pull` çalıştırın.
+
+**Otomatik güncelleme (isteğe bağlı).** Skill'in her gün GitHub'daki son sürüme kendiliğinden çekilmesi için bir zamanlanmış görev ekleyin. Görev yalnızca ileri sarılabilen güncellemeleri alır (`--ff-only`); klasördeki kendi değişikliklerinizi ezmez, güncelleme onlarla çakışırsa o günü atlar.
+
+Windows PowerShell'de (her gün 09:00'da; bilgisayar o saatte kapalıysa açıldığında çalışır):
+
+```powershell
+$a = New-ScheduledTaskAction -Execute "git" -Argument "-C `"$HOME\.claude\skills\bist-hisse-puanlama`" pull --ff-only"
+$t = New-ScheduledTaskTrigger -Daily -At 9am
+$s = New-ScheduledTaskSettingsSet -StartWhenAvailable
+Register-ScheduledTask -TaskName "bist-hisse-puanlama guncelleme" -Action $a -Trigger $t -Settings $s
+```
+
+Kaldırmak için: `Unregister-ScheduledTask -TaskName "bist-hisse-puanlama guncelleme"`.
+
+macOS ve Linux'ta (cron, her gün 09:00):
+
+```bash
+(crontab -l 2>/dev/null; echo '0 9 * * * git -C "$HOME/.claude/skills/bist-hisse-puanlama" pull --ff-only') | crontab -
+```
+
+**Repoyu zaten başka bir klasöre klonladıysanız** (ör. katkı vermek için), ikinci bir kopya yerine skill klasörünü o klona bağlayın. Böylece klonda yaptığınız her değişiklik ve her `git pull`, bir sonraki oturumda Claude Code'a kendiliğinden yansır:
+
+```powershell
+New-Item -ItemType Junction -Path "$HOME\.claude\skills\bist-hisse-puanlama" -Target "C:\klonun\yolu\bist-hisse-puanlama"
+```
+
+```bash
+ln -s /klonun/yolu/bist-hisse-puanlama ~/.claude/skills/bist-hisse-puanlama
+```
+
+Bağlantıyı silmek klonu silmez: `Remove-Item "$HOME\.claude\skills\bist-hisse-puanlama"` (Windows) ya da `rm ~/.claude/skills/bist-hisse-puanlama` (macOS, Linux).
+
+Skill'i Claude uygulamasına ZIP olarak da yüklediyseniz Claude Code'da aynı adlı iki skill görünür ve eski sürüm seçilebilir. Claude Code'da yalnızca bu kurulumu kullanmak için yüklenen kopyayı **Ayarlar → Eklentiler** sayfasından kaldırın. Yüklenen kopya GitHub'dan güncellenmez; her yeni sürümde ZIP'in yeniden yüklenmesi gerekir.
 
 ## Kullanım
 
