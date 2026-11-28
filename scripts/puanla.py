@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BIST hisse puanlama v3.2. Kullanım: python3 puanla.py girdi.json
+"""BIST hisse puanlama v3.2.1. Kullanım: python3 puanla.py girdi.json
 
 Girdi: tek şirket için bir JSON nesnesi ya da nesnelerden oluşan bir liste.
 Bilinmeyen değerler null bırakılır; betik eksik ağırlığı kendisi hesaplar.
@@ -343,9 +343,13 @@ def puanla(d):
     if d.get("doviz_bazli"):
         notlar.append("Bilgi: Fonksiyonel para birimi döviz. İş Yatırım yıl sonu rakamları açıklanan değere döndürüldü (3.9); "
                       "yıllar arası kıyaslar ham TL rakamlarla yapıldıysa kur etkisi içerir.")
-        if d.get("net_borc_favok_kaynak") == "tl" and not d.get("net_nakit") and not finansal:
+        kaynak = d.get("net_borc_favok_kaynak")
+        if kaynak == "tl" and not d.get("net_nakit") and not finansal:
             notlar.append("UYARI: Net borç/FAVÖK TL rakamlarla hesaplandı; döviz bazlı şirkette TL oranı kur farkı yüzünden "
                           "döviz oranından yüksek çıkabilir (adım 4). Döviz bazlı oranı şirket açıklamasından veya kur hesabıyla doğrula.")
+        elif kaynak is None and d.get("net_borc_favok") is not None and not d.get("net_nakit") and not finansal:
+            notlar.append("UYARI: Net borç/FAVÖK kaynağı (net_borc_favok_kaynak) yazılmadı; döviz bazlı şirkette oranın şirket "
+                          "açıklamasından mı, kur hesabından mı, TL rakamlardan mı geldiği bilinmiyor (adım 4). Kaynağı yaz.")
 
     # Yönetim riski (3.11b) ve hukuki risk (3.11)
     yonetim = bool(d.get("yonetim_riski"))
@@ -442,6 +446,9 @@ def yazdir(s):
 
 
 if __name__ == "__main__":
+    # Windows konsolu (cp1254 vb.) "→", "≤" gibi karakterleri yazamayıp çöküyordu.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     veri = json.load(open(sys.argv[1], encoding="utf-8"))
     for d in veri if isinstance(veri, list) else [veri]:
         yazdir(puanla(d))

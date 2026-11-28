@@ -3,7 +3,7 @@ name: "bist-hisse-puanlama"
 description: "Kullanıcı bir BIST şirketi veya hisse kodu verip alım fırsatı olup olmadığını sorduğunda: 9 kriterle 100 üzerinden puanla ve bant ver."
 ---
 
-# BIST Hisse Puanlama (v3.2)
+# BIST Hisse Puanlama (v3.2.1)
 
 Kullanıcı bir veya birden fazla BIST şirketi (ad ya da hisse kodu) verdiğinde, her şirketi aşağıdaki 4 grup ve 9 kriterle 100 üzerinden puanla. Sonuç bir analizdir, yatırım tavsiyesi değildir; nihai karar kullanıcınındır. Skill bir değer taramasıdır: "şirket ucuz ve sağlam mı" sorusunu cevaplar, "büyüme bugünkü fiyatı hak ediyor mu" sorusunu cevaplamaz. Yeniden fiyatlanmış büyüme şirketleri bu yüzden düşük puan alabilir; bunu raporda belirt.
 
@@ -64,6 +64,8 @@ Toplanacaklar (en güncel bilanço dönemi):
 - Fiyat, piyasa değeri, özkaynak, son 12 ay net kâr, son 12 ay FAVÖK, net borç
 - F/K, FD/FAVÖK, PD/DD: güncel değer, şirketin tarihsel medyanı, sektör medyanı
 - ROE, sektör ROE medyanı (yalnızca kâr eden rakiplerden), sektördeki rakip sayısı, kâr eden rakip sayısı ve zarar eden şirket oranı
+- Her çarpanın sektör medyanına giren değer sayısı: `fk_sektor_n`, `fd_favok_sektor_n`, `pddd_sektor_n` (3.5; medyanı hesaplarken say, atlama)
+- Net borç/FAVÖK ve kaynağı: `net_borc_favok_kaynak` = `"sirket"`, `"hesap"` veya `"tl"` (adım 4; döviz kullanan şirketlerde zorunlu, TL kullananlarda `"tl"`)
 - Kira anapara ödemeleri (Fintables nakit akım tablosu), halka açıklık, son tam yıldan sonraki sermaye artırımları
 - Piotroski için iki dönemlik tablolar (adım 4)
 - Son 12 ay ve son 3 yılın serbest nakit akışı
@@ -170,7 +172,7 @@ Hangi testlerin sağlandığını raporda tek satırda listele (ör. "1✓ 2✓ 
 
 **Net borç tanımı.** Net borç = 2AA + 2BA − 1AA − 1AB. Uzun vadeli finansal yatırımlar (1BC) normalde düşülmez; ancak dipnotta bunların önemli kısmının likit borçlanma araçları (devlet tahvili, eurobond, vadeli mevduat) olduğu görülüyorsa o kısmı da düş ve raporda belirt (ör. ENKAI'nin uzun vadeli menkul kıymet portföyü). İştirak payları, fonlar ve gayrimenkul yatırımları düşülmez. Dipnotu doğrulayamadıysan düşme, not et.
 
-**Net borç/FAVÖK (12).** Net nakit (net borç ≤ 0) → %100, <1 → %80, 1–2 → %60, 2–3 → %40, 3–4 → %20, ≥4 → %0; FAVÖK negatifken net borç varsa %0. Fonksiyonel para birimi döviz olan şirketlerde oranı şirketin kendi para birimindeki rakamlarla hesapla (yatırımcı sunumu, KAP sonuç açıklaması veya aracı kurum değerlendirmesi); TL'ye çevrilmiş tablolarda net borç dönem sonu kurla, FAVÖK ortalama kurla çevrildiği için oran şişer. TL bazlı oranı raporda karşılaştırma için göster. Kaynak sırası (v3.2): (1) şirketin kendi açıkladığı döviz bazlı net borç ve FAVÖK (yatırımcı sunumu, KAP sonuç açıklaması); (2) kendin hesapla: dönem sonu net borcu (TL) dönem sonu TCMB döviz alış kuruna böl, son 12 ay FAVÖK'ünü çeyrek çeyrek hesaplayıp her çeyreği o çeyreğin ortalama kuruna böl ve topla; (3) ikisi de yapılamıyorsa TL bazlı oranı kullan. Kullandığın yolu `net_borc_favok_kaynak` alanına yaz (`"sirket"`, `"hesap"`, `"tl"`); döviz bazlı şirkette `"tl"` yazılırsa betik uyarı verir, çünkü TL değer kaybettiğinde net borç dönem sonu kurla, FAVÖK ortalama kurla çevrildiği için TL oranı döviz oranından yüksek çıkar.
+**Net borç/FAVÖK (12).** Net nakit (net borç ≤ 0) → %100, <1 → %80, 1–2 → %60, 2–3 → %40, 3–4 → %20, ≥4 → %0; FAVÖK negatifken net borç varsa %0. Fonksiyonel para birimi döviz olan şirketlerde oranı şirketin kendi para birimindeki rakamlarla hesapla (yatırımcı sunumu, KAP sonuç açıklaması veya aracı kurum değerlendirmesi); TL'ye çevrilmiş tablolarda net borç dönem sonu kurla, FAVÖK ortalama kurla çevrildiği için oran şişer. TL bazlı oranı raporda karşılaştırma için göster. Kaynak sırası (v3.2): (1) şirketin kendi açıkladığı döviz bazlı net borç ve FAVÖK (yatırımcı sunumu, KAP sonuç açıklaması); (2) kendin hesapla: dönem sonu net borcu (TL) dönem sonu TCMB döviz alış kuruna böl, son 12 ay FAVÖK'ünü çeyrek çeyrek hesaplayıp her çeyreği o çeyreğin ortalama kuruna böl ve topla; (3) ikisi de yapılamıyorsa TL bazlı oranı kullan. Kullandığın yolu `net_borc_favok_kaynak` alanına yaz (`"sirket"`, `"hesap"`, `"tl"`); döviz bazlı şirkette `"tl"` yazılırsa ya da alan boş bırakılırsa betik uyarı verir, çünkü TL değer kaybettiğinde net borç dönem sonu kurla, FAVÖK ortalama kurla çevrildiği için TL oranı döviz oranından yüksek çıkar.
 
 **Kâr istikrarı (6).** Son 5 tam yılın kaçında net kâr edildi: 5 → %100, 4 → %67, 3 → %33, ≤2 → %0.
 
@@ -205,14 +207,15 @@ Betiği (bu dosyanın sonunda) `puanla.py` olarak kaydet. Ham verileri `girdi.js
 
 ```json
 {
-  "kod": "KOD", "finansal": false,
-  "fk": 0, "fk_tarihsel_medyan": 0, "fk_sektor_medyan": 0,
-  "fd_favok": 0, "fd_favok_tarihsel_medyan": 0, "fd_favok_sektor_medyan": 0,
-  "pddd": 0, "pddd_tarihsel_medyan": 0, "pddd_sektor_medyan": 0,
+  "kod": "KOD", "finansal": false, "doviz_bazli": false,
+  "fk": 0, "fk_tarihsel_degerler": [], "fk_sektor_medyan": 0, "fk_sektor_n": null,
+  "fd_favok": 0, "fd_favok_tarihsel_degerler": [], "fd_favok_sektor_medyan": 0, "fd_favok_sektor_n": null,
+  "pddd": 0, "pddd_tarihsel_degerler": [], "pddd_sektor_medyan": 0, "pddd_sektor_n": null,
   "roe": 0, "roe_sektor_medyan": 0, "sektor_zarar_orani": 0,
+  "sektor_sirket_sayisi": 0, "sektor_karli_sayisi": 0,
   "piotroski": 0,
-  "sna_verimi": 0, "sna_pozitif_yil": 0,
-  "net_borc_favok": 0, "net_nakit": false, "favok_negatif": false,
+  "sna_verimi": 0, "sna_kira_oncesi_verimi": 0, "sna_pozitif_yil": 0,
+  "net_borc_favok": 0, "net_borc_favok_kaynak": "tl", "net_nakit": false, "favok_negatif": false,
   "karli_yil_5": 0, "temettu_yil_5": 0,
   "ozkaynak_negatif": false, "son12ay_zarar": false,
   "parasal_kazanc_orani": 0, "faaliyet_kari_orani": 0,
@@ -222,7 +225,7 @@ Betiği (bu dosyanın sonunda) `puanla.py` olarak kaydet. Ham verileri `girdi.js
   "fon_yogunlasma_orani": null, "fon_tasfiyede": false
 }
 ```
-Tarihsel ve sektör alanları (v3.1): `fk_tarihsel_degerler`, `fd_favok_tarihsel_degerler`, `pddd_tarihsel_degerler` (yıllık değer listeleri; verilirse betik uç yılları ayıklar ve medyanı kendisi hesaplar, `*_tarihsel_medyan` alanının yerine geçer); `sektor_sirket_sayisi`, `sektor_karli_sayisi` (3.5, 3.6). v3.2 alanları: `fk_sektor_n`, `fd_favok_sektor_n`, `pddd_sektor_n` (3.5, çarpan başına medyana giren değer sayısı); `net_borc_favok_kaynak` (adım 4, `"sirket"` / `"hesap"` / `"tl"`). `haric` alanı bir kalemi elle hariç tutmak içindir (ör. `{"fd_favok_sektor": "sektörde FD/FAVÖK verisi yok"}`); anahtarlar `fk_tarihsel`, `fk_sektor`, `fd_favok_tarihsel`, `fd_favok_sektor`, `pddd_tarihsel`, `pddd_sektor`. Hariç kalemler eksik sayılmaz, kalan puan ölçeklenir.
+Şablondaki `0` değerleri yer tutucudur; gerçek değeri yaz, bulunamazsa `null` bırak (`*_sektor_n` alanına `0` yazmak o sektör kalemini hariç tutar). Tarihsel ve sektör alanları (v3.1): `fk_tarihsel_degerler`, `fd_favok_tarihsel_degerler`, `pddd_tarihsel_degerler` (yıllık değer listeleri; verilirse betik uç yılları ayıklar ve medyanı kendisi hesaplar, `*_tarihsel_medyan` alanının yerine geçer); `sektor_sirket_sayisi`, `sektor_karli_sayisi` (3.5, 3.6). v3.2 alanları: `fk_sektor_n`, `fd_favok_sektor_n`, `pddd_sektor_n` (3.5, çarpan başına medyana giren değer sayısı); `net_borc_favok_kaynak` (adım 4, `"sirket"` / `"hesap"` / `"tl"`). `haric` alanı bir kalemi elle hariç tutmak içindir (ör. `{"fd_favok_sektor": "sektörde FD/FAVÖK verisi yok"}`); anahtarlar `fk_tarihsel`, `fk_sektor`, `fd_favok_tarihsel`, `fd_favok_sektor`, `pddd_tarihsel`, `pddd_sektor`. Hariç kalemler eksik sayılmaz, kalan puan ölçeklenir.
 İsteğe bağlı alanlar (aynı kaynak ilkesi, 3.4): `fk_tarihsel_guncel`, `fk_sektor_guncel`, `fd_favok_tarihsel_guncel`, `fd_favok_sektor_guncel`, `pddd_tarihsel_guncel`, `pddd_sektor_guncel`. Bilgi alanları (puana girmez): `sna_bakim_verimi` (adım 4, serbest nakit akışı); holdinglerde `banka_konsolide`, `holding_net_nakit`, `holding_net_nakit_aciklama` (adım 1), `nad_iskontosu`, `nad_kaynak` (3.15); `azinlik_payi_orani` (3.16, oran olarak: %48 → `0.48`); `konsolidasyon_degisikligi`, `konsolidasyon_aciklama` (3.17); `doviz_bazli` (adım 1); `dongusel_zirve` (3.3); `negatif_isletme_sermayesi` (3.10); `net_kar_vergi_oncesi_orani` (3.13); `halka_aciklik` (3.18); `donem_ici_seyrelme`, `donem_ici_seyrelme_aciklama` (3.19); `sna_kira_oncesi_verimi` (adım 4).
 Yüzde değerleri yüzde olarak yaz (ROE %24,8 → `24.8`; oran 0,30 → `sektor_zarar_orani: 0.3`). Döngüsel zirve bayrağı açıksa `fk`, `fd_favok` ve `roe` alanlarına normalize değerleri yaz.
 
@@ -252,15 +255,47 @@ Sonucu sohbette şu düzende ver:
 - **Riskler ve notlar:** uygulanan veri güvenilirliği kuralları (3.1–3.20) ve sonuçları, azınlık payı kuralı uygulandıysa azınlıksız FD/FAVÖK ve SNA verimi, kira öncesi SNA verimi, tarihsel medyandan çıkarılan uç yıllar, hariç tutulan sektör kalemleri ve nedeni, düşük halka açıklık, TMS 29 etkisi, tek seferlik kalemler, döviz bazlı oran kullanıldıysa TL bazlı karşılığı, Piotroski test dökümü, betiğin "Sınırda kalem" notları, bakım SNA verimi (varsa), holdinglerde solo net nakit ve NAD iskontosu, eksik veya çelişkili veriler
 - **Kaynaklar:** kullanılan sayfalar
 
+**Kısaca:** Raporu, teknik bilgisi olmayan bir okuyucunun da durumu anlayabileceği 2–3 cümlelik sade bir özetle bitir. Özet şu üç soruyu cevaplar:
+1. Bulunan verilere göre şirket şu an ne durumda: kârına ve varlıklarına göre ucuz mu pahalı mı, kâr asıl işten mi geliyor, borcu ağır mı?
+2. En önemli risk ya da uyarı ne?
+3. Bant pratikte ne anlama geliyor ve okuyucu bir sonraki adımda neyi takip etmeli (ör. bir sonraki bilanço, süren bir hukuki süreç, borcun seyri)?
+
+Yazım kuralları:
+- Kısaltma ve teknik terim kullanma: "F/K" yerine "kârına göre fiyatı", "FAVÖK" yerine "faaliyetlerden elde ettiği nakit kâr", "net parasal pozisyon kazancı" yerine "enflasyon muhasebesinden gelen kâğıt üstü kâr" yaz.
+- Yalnızca tablodaki puanlara ve notlara dayan; yeni bilgi ekleme, tabloyla çelişme.
+- Al, sat, tut, hedef fiyat, "kaçırılmaz fırsat" gibi yönlendirici ifadeler kullanma. "Güçlü aday" bandı "alınmalı" değil, "detaylı incelemeye değer" demektir; "Fırsat yok" bandı "satılmalı" değil, "bu ölçütlere göre ucuz ve sağlam görünmüyor" demektir.
+- "Değerlendirilemez" bandında rakamlardan değil, riskin kendisinden söz et.
+
+Örnek (MGROS, 63, İzle): "Şirket asıl işinden şu an zarar ediyor; tablolardaki kârın tamamı enflasyon muhasebesinden gelen kâğıt üstü bir kazanç. Buna karşılık borcu az ve nakit üretiyor, bu yüzden puanı orta seviyede. Asıl işinin yeniden kâra geçip geçmediğini bir sonraki bilançoda görmek gerekir."
+
 Son satır: "Bu bir analizdir, yatırım tavsiyesi değildir."
 
 Birden fazla şirket verildiyse her biri için ayrı rapor yaz, sonunda puana göre sıralanmış kısa bir özet tablo ekle (Kod | Toplam | Bant).
+
+## 8. İsteğe bağlı rapor kartı
+Rapor sohbette bittikten sonra tek cümleyle sor: "Bu raporu paylaşılabilir tek sayfalık bir kart olarak da hazırlayayım mı?" Kullanıcı istemezse kart üretme; analiz zaten uzun sürer. Kart, ortamın desteklediği biçimde tek bir HTML sayfasıdır (yapıt / artifact); bu destek yoksa sormayı atla. Birden fazla şirkette her şirkete ayrı kart yapılır.
+
+Kart yalnızca rapordaki bilgileri taşır: yeni veri toplanmaz, yeni yorum eklenmez, rakamlar rapor ve betik çıktısıyla birebir aynıdır. Yukarıdan aşağıya:
+1. **Başlık:** hisse kodu (büyük), şirket adı; sektör, fonksiyonel para birimi, veri dönemi, fiyat ve fiyat tarihi.
+2. **Puan:** toplam puan büyük yazıyla ve bant etiketi. Yanında 0–100 ölçek: 55 ve 75 bant sınırları işaretli, şirketin puanı bir çizgiyle, betiğin duyarlılık aralığı varsa gölgeyle gösterilir. Vetolar ve "bandı değiştirmedi" notları ölçeğin altında tek satırda.
+3. **Uyarılar:** rapordaki üst uyarılar, her biri kısa bir etiket ve bir cümleyle.
+4. **9 kriterlik döküm:** dört grup başlığı (grup puanı / grubun alınabilir puanı); her kriterde değer, kıyas medyanları, puan / maksimum ve puanla orantılı küçük bir çubuk. 0 alan kalemlerde neden (ör. "faaliyet zararı"), hariç kalemlerde "hariç" ve nedeni yazılır. Altında toplam satırı (kazanılan / mevcut puan ve 100'e ölçekli toplam).
+5. **Öne çıkanlar:** rapordaki 2–3 madde, her biri kısa bir etiketle; olumsuzlar kırmızı, olumlular yeşil etiketli.
+6. **Kısaca:** rapordaki sade özet, ayrı renkli bir kutuda ve gövde metninden büyük yazıyla.
+7. **Alt bilgi:** "Bu bir analizdir, yatırım tavsiyesi değildir." (belirgin), analiz tarihi, kısa kaynak listesi ve puanın `puanla.py` ile hesaplandığı.
+
+Tasarım kuralları:
+- Bant renkleri sabittir: Fırsat yok kırmızı, İzle amber, Güçlü aday yeşil, Değerlendirilemez gri. Değerlendirilemez kartında puanın yanına "geçersiz" yazılır ve uyarı en üstte, puandan önce gelir.
+- Renkleri değişken (token) olarak tanımla; kart açık ve koyu temada okunur olmalı. Rakamlarda eşit genişlikli rakam kullan (`font-variant-numeric: tabular-nums`); sayılar Türkçe biçimde yazılır (31,90 TL; %3,7).
+- Telefon genişliğinde tek sütuna geçmeli, yatay kaydırma olmamalı.
+- Şirketin logosunu, kurumsal renklerini veya yazı tipini kullanma; kart şirketin ya da bir aracı kurumun yayını gibi görünmemeli. Al, sat, tut, hedef fiyat gibi ifadeler ve "fırsat kaçmadan" gibi yönlendirici süslemeler kullanma.
+- Başlık (`<title>`) "KOD Rapor Kartı" biçimindedir.
 
 ## Ek: puanla.py
 
 ```python
 #!/usr/bin/env python3
-"""BIST hisse puanlama v3.2. Kullanım: python3 puanla.py girdi.json
+"""BIST hisse puanlama v3.2.1. Kullanım: python3 puanla.py girdi.json
 
 Girdi: tek şirket için bir JSON nesnesi ya da nesnelerden oluşan bir liste.
 Bilinmeyen değerler null bırakılır; betik eksik ağırlığı kendisi hesaplar.
@@ -604,9 +639,13 @@ def puanla(d):
     if d.get("doviz_bazli"):
         notlar.append("Bilgi: Fonksiyonel para birimi döviz. İş Yatırım yıl sonu rakamları açıklanan değere döndürüldü (3.9); "
                       "yıllar arası kıyaslar ham TL rakamlarla yapıldıysa kur etkisi içerir.")
-        if d.get("net_borc_favok_kaynak") == "tl" and not d.get("net_nakit") and not finansal:
+        kaynak = d.get("net_borc_favok_kaynak")
+        if kaynak == "tl" and not d.get("net_nakit") and not finansal:
             notlar.append("UYARI: Net borç/FAVÖK TL rakamlarla hesaplandı; döviz bazlı şirkette TL oranı kur farkı yüzünden "
                           "döviz oranından yüksek çıkabilir (adım 4). Döviz bazlı oranı şirket açıklamasından veya kur hesabıyla doğrula.")
+        elif kaynak is None and d.get("net_borc_favok") is not None and not d.get("net_nakit") and not finansal:
+            notlar.append("UYARI: Net borç/FAVÖK kaynağı (net_borc_favok_kaynak) yazılmadı; döviz bazlı şirkette oranın şirket "
+                          "açıklamasından mı, kur hesabından mı, TL rakamlardan mı geldiği bilinmiyor (adım 4). Kaynağı yaz.")
 
     # Yönetim riski (3.11b) ve hukuki risk (3.11)
     yonetim = bool(d.get("yonetim_riski"))
@@ -703,6 +742,9 @@ def yazdir(s):
 
 
 if __name__ == "__main__":
+    # Windows konsolu (cp1254 vb.) "→", "≤" gibi karakterleri yazamayıp çöküyordu.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     veri = json.load(open(sys.argv[1], encoding="utf-8"))
     for d in veri if isinstance(veri, list) else [veri]:
         yazdir(puanla(d))

@@ -1,5 +1,15 @@
 # Değişiklik günlüğü
 
+## 3.2.1 – 28 Kasım 2026
+Kullanıcı geri bildirimleri ve ilk uçtan uca kurulum testi. Puanlama kuralları değişmedi; 14 hissenin puanı ve bandı aynı.
+- Sade özet: her rapor, teknik bilgisi olmayan okuyucu için 2–3 cümlelik bir "Kısaca" bölümüyle bitiyor. Bu bölüm şirketin durumunu, en önemli riski ve takip edilmesi gerekeni anlatıyor; al, sat, tut gibi yönlendirici ifadeler kullanmıyor.
+- İsteğe bağlı rapor kartı (8. adım): rapordan sonra skill, sonucu paylaşılabilir tek sayfalık bir kart olarak da hazırlamayı öneriyor. Kart yalnızca rapordaki bilgileri taşıyor ve sabit bant renkleri kullanıyor; şirket logosu ya da kurumsal renkler kullanılmıyor.
+- "Toplanacaklar" listesine ve 6. adımdaki JSON şablonuna v3.2 alanları (`fk_sektor_n`, `fd_favok_sektor_n`, `pddd_sektor_n`, `net_borc_favok_kaynak`) eklendi; analizde atlanmıyorlar. Şablondaki `*_sektor_n` alanları `null` oldu, çünkü `0` yazılırsa betik sektör kalemini hariç tutuyordu.
+- Betik: döviz bazlı şirkette `net_borc_favok_kaynak` boş bırakılırsa uyarı veriliyor (testte THYAO ve EREGL). Windows konsolunda "→", "≤" gibi karakterlerde çökme giderildi; çıktı artık UTF-8.
+- 2.x sürümleriyle üretilmiş şirket raporları `examples/eski-2x/` klasörüne taşındı; v3.2 puanlarıyla tutmadıkları raporların başında belirtildi.
+- README: Türkçe sürüm artık varsayılan (`README.md`), İngilizcesi `README.en.md`. Kurulum adımları Claude'un güncel arayüzüne göre yeniden yazıldı. Gerçek kullanım örnekleri ve örnek rapor kartı görseli eklendi. Bilinen sınırlamalara tarayıcı gereksinimi ile analiz süresi ve kullanım harcaması eklendi.
+- Uçtan uca test: Release ZIP'i Claude'a yüklenip yeni bir sohbette SISE puanlatıldı. Sonuç aynı verilerle yapılan analizle birebir tuttu (42, Fırsat yok). Analiz yaklaşık 5 dakika, rapor kartı yaklaşık 2 dakika sürdü.
+
 ## 3.2.0 – 27 Kasım 2026
 TAVHL, MGROS ve SISE testinde bulunan altı açık kapatıldı.
 - Betik hatası düzeltildi: net parasal pozisyon kazancı dönem kârını aştığında "kazanç hariç F/K" anlamsız bir sayı (ör. 1277) veriyordu; artık "kazanç hariç şirket zararda" yazıyor.

@@ -1,163 +1,194 @@
 # bist-hisse-puanlama
 
-🇬🇧 **English** | 🇹🇷 [Türkçe](README.tr.md)
+🇹🇷 **Türkçe** | 🇬🇧 [English](README.en.md)
 
-A [Claude](https://claude.ai) skill that scores Borsa Istanbul (BIST) stocks out of 100 on 9 fundamental criteria, with built-in checks for Turkish inflation accounting (TMS 29 / IAS 29), currency effects and data quality.
+Borsa İstanbul (BIST) şirketlerini 9 temel kritere göre 100 üzerinden puanlayan bir [Claude](https://claude.ai) skill'i.
 
-> ⚠️ This skill is an analysis tool, not investment advice. Its scores are not sufficient on their own for any buy or sell decision.
+> ⚠️ Bu skill bir analiz aracıdır, yatırım tavsiyesi vermez. Üretilen puanlar alım-satım kararı için tek başına yeterli değildir.
 
-## What it does
+## Ne yapar?
 
-Give Claude a ticker or company name (e.g. `THYAO` or "Tüpraş") and the skill:
+Claude'a bir hisse kodu ya da şirket adı verdiğinizde (ör. `THYAO` veya "Tüpraş"), skill şunları yapar:
 
-1. Pulls the company's full financial statements from İş Yatırım's financial statement service, and collects multiples and sector data from İş Yatırım, Fintables and Stockanalysis. KAP (the Public Disclosure Platform) is the reference when sources disagree.
-2. Applies 20+ data-reliability rules and screens the company for legal risk (see below).
-3. Writes the raw data to a JSON file and scores it with a deterministic Python script (`scripts/puanla.py`). The same data always gives the same score.
-4. Assigns a band from the total score and veto rules: **Güçlü aday** (strong candidate), **İzle** (watch), **Fırsat yok** (no opportunity), or **Değerlendirilemez** (cannot be evaluated) if there is legal risk.
-5. Reports the result as a table with sources, risks and data notes. Reports are written in Turkish.
+1. Şirketin tam mali tablolarını İş Yatırım'ın mali tablo servisinden çeker; çarpanları ve sektör verilerini İş Yatırım, Fintables ve Stockanalysis'ten toplar, tutarsızlıkta KAP'ı esas alır.
+2. Verilere 20'yi aşkın güvenilirlik kuralı uygular ve şirketi hukuki risk açısından tarar (aşağıda).
+3. Ham verileri bir JSON dosyasına yazıp deterministik bir Python betiğiyle (`scripts/puanla.py`) puanlar. Aynı veriler her zaman aynı puanı verir.
+4. Toplam puana ve veto kurallarına göre bir bant verir: **Güçlü aday**, **İzle**, **Fırsat yok** ya da hukuki risk varsa **Değerlendirilemez**.
+5. Sonucu kaynakları, riskleri ve veri notlarıyla birlikte tablo halinde raporlar ve teknik bilgisi olmayan okuyucular için 2–3 cümlelik sade bir özetle bitirir.
+6. İsterseniz raporu paylaşılabilir tek sayfalık bir **rapor kartı** olarak da hazırlar: puan ölçeği, uyarılar, 9 kriterlik döküm ve sade özet tek sayfada (Claude'da Yapıtlar açıksa).
 
-### Why it exists
+Güncel (v3.2) puanlar için 14 hisselik test girdisi: [`examples/test-14-hisse-v3.2.json`](examples/test-14-hisse-v3.2.json). 2.x sürümleriyle üretilmiş eski şirket raporları [`examples/eski-2x/`](examples/eski-2x/) klasöründedir; güncel puanlarla tutmazlar.
 
-Generic stock screeners break on Turkish data. Since 2023, Turkish companies restate their financials for inflation, profits are often inflated by monetary-position gains, many large companies report in USD or EUR, and data sites disagree on definitions. Each rule in this skill comes from a real mistake an earlier version made on a real company.
+### Neden var?
 
-## Sample output
+Genel amaçlı hisse tarayıcıları Türkiye verisinde yanılır. Türk şirketleri 2023'ten beri tablolarını enflasyona göre düzeltiyor; kârlar çoğu zaman parasal pozisyon kazançlarıyla şişiyor, birçok büyük şirket USD ya da EUR ile raporluyor ve veri siteleri tanımlarda birbirini tutmuyor. Bu skill'deki her kural, önceki bir sürümün gerçek bir şirkette yaptığı gerçek bir hatadan doğdu.
 
-MGROS (September 2026 financials), scored with v3.2. The company's entire trailing-12-month profit comes from inflation-accounting gains while its operations are loss-making. The skill catches this: P/E and ROE score 0 and the band is capped.
+## Örnek çıktı
 
-| Group | Item | Max | Score |
+İsteğe bağlı rapor kartı (SISE, 30.09.2026 bilançosu, analiz tarihi 28.11.2026):
+
+<a href="assets/ornek-rapor-karti.png"><img src="assets/ornek-rapor-karti.png" alt="SISE rapor kartı: 42/100, Fırsat yok; uyarılar, 9 kriterlik döküm ve sade özet" width="560"></a>
+
+*Bu bir analizdir, yatırım tavsiyesi değildir. Görsel, belirtilen tarihteki verilerle üretilmiş bir örnektir.*
+
+Sohbetteki rapor tablosu da şöyle görünür. v3.2 ile MGROS (Eylül 2026 bilançosu). Şirketin son 12 aydaki kârının tamamı enflasyon muhasebesi kazancından geliyor, faaliyetleri ise zararda. Skill bunu yakalıyor: F/K ve ROE kalemleri 0 puan alıyor ve bant sınırlanıyor.
+
+| Grup | Kalem | Maks | Puan |
 |---|---|---|---|
-| Valuation | P/E – vs. own history | 6 | 0 (operating loss) |
-| Valuation | P/E – vs. sector | 6 | excluded (only 4 values in sector median) |
-| Valuation | EV/EBITDA – history / sector | 12 | excluded (outlier year, definition mismatch) |
-| Valuation | P/B – history / sector | 11 | 11 |
-| Profitability | ROE | 15 | 0 (operating loss) |
-| Profitability | Piotroski F-Score (6/9) | 15 | 9 |
-| Cash & balance sheet | FCF yield (after leases, 11.4%) | 8 | 8 |
-| Cash & balance sheet | FCF consistency | 5 | 5 |
-| Cash & balance sheet | Net debt / EBITDA (0.40) | 12 | 9.6 |
-| Consistency | Profit / dividend record | 10 | 9 |
-| | **Total (rescaled to 100)** | | **63 – İzle** |
+| Değerleme | F/K – tarihsel | 6 | 0 (faaliyet zararı) |
+| Değerleme | F/K – sektör | 6 | hariç (medyana 4 değer giriyor) |
+| Değerleme | FD/FAVÖK – tarihsel / sektör | 12 | hariç (uç yıl, tanım farkı) |
+| Değerleme | PD/DD – tarihsel / sektör | 11 | 11 |
+| Kârlılık | ROE | 15 | 0 (faaliyet zararı) |
+| Kârlılık | Piotroski F-Skoru (6/9) | 15 | 9 |
+| Nakit/Bilanço | SNA verimi (kira sonrası %11,4) | 8 | 8 |
+| Nakit/Bilanço | SNA istikrarı | 5 | 5 |
+| Nakit/Bilanço | Net borç/FAVÖK (0,40) | 12 | 9,6 |
+| İstikrar | Kâr / temettü istikrarı | 10 | 9 |
+| | **Toplam (100'e ölçekli)** | | **63 – İzle** |
 
-Notes raised: "Operating loss – band capped at İzle", "Monetary gain is 476% of net profit; loss-making without it", "EV/EBITDA definition mismatch: own calculation 7.75, Fintables 2.34".
+Notlar: "Faaliyet zararı – bant en fazla İzle", "Net parasal pozisyon kazancı kârın %476'sı; kazanç hariç şirket zararda", "FD/FAVÖK tanım farkı: kendi hesap 7,75, Fintables 2,34".
 
-## Criteria
+Kısaca: "Şirket asıl işinden şu an zarar ediyor; tablolardaki kârın tamamı enflasyon muhasebesinden gelen kâğıt üstü bir kazanç. Buna karşılık borcu az ve nakit üretiyor, bu yüzden puanı orta seviyede. Asıl işinin yeniden kâra geçip geçmediğini bir sonraki bilançoda görmek gerekir."
 
-| Group | Criterion | Points | How it is measured |
+## Kriterler
+
+| Grup | Kriter | Puan | Nasıl ölçülür |
 |---|---|---|---|
-| Valuation (35) | P/E | 12 | vs. own historical median (6) and sector median (6) |
-| | EV/EBITDA | 12 | Historical (6) + sector (6) |
-| | P/B | 11 | Historical (5.5) + sector (5.5) |
-| Profitability & quality (30) | ROE | 15 | Absolute (7.5) + relative to sector (7.5) |
-| | Piotroski F-Score | 15 | 9-point balance sheet quality test |
-| Cash & balance sheet (25) | Free cash flow | 13 | FCF yield (8) + consistency over 3 years (5) |
-| | Net debt / EBITDA | 12 | Leverage bands; net cash gets full points |
-| Consistency (10) | Profit record | 6 | Profitable years out of the last 5 |
-| | Dividend record | 4 | Years out of the same 5 with a cash dividend |
+| Değerleme (35) | F/K | 12 | Şirketin tarihsel medyanına (6) ve sektör medyanına (6) göre |
+| | FD/FAVÖK | 12 | Tarihsel (6) + sektör (6) |
+| | PD/DD | 11 | Tarihsel (5,5) + sektör (5,5) |
+| Kârlılık ve kalite (30) | ROE | 15 | Mutlak (7,5) + sektöre göre (7,5) |
+| | Piotroski F-Skoru | 15 | 9 maddelik bilanço kalitesi testi |
+| Nakit ve bilanço (25) | Serbest nakit akışı | 13 | SNA verimi (8) + son 3 yılın istikrarı (5) |
+| | Net borç / FAVÖK | 12 | Kaldıraç bantları; net nakit tam puan alır |
+| İstikrar (10) | Kâr istikrarı | 6 | Son 5 tam yılın kaçında kâr edildi |
+| | Temettü sürekliliği | 4 | Aynı 5 yılın kaçının kârından nakit temettü dağıtıldı |
 
-All thresholds are written in [`SKILL.md`](SKILL.md) and in the script. Current version: **v3.2** ([changelog](CHANGELOG.md), in Turkish).
+Bütün eşikler [`SKILL.md`](SKILL.md) dosyasında ve betikte yazılıdır. Güncel sürüm: **v3.2.1** ([değişiklik günlüğü](CHANGELOG.md)).
 
-## Bands and vetoes
+## Bantlar ve vetolar
 
-| Total score | Band |
+| Toplam puan | Bant |
 |---|---|
-| 75–100 | Güçlü aday (strong candidate) |
-| 55–74 | İzle (watch) |
-| 0–54 | Fırsat yok (no opportunity) |
-| — | Değerlendirilemez (legal or management risk; score invalid) |
+| 75–100 | Güçlü aday |
+| 55–74 | İzle |
+| 0–54 | Fırsat yok |
+| — | Değerlendirilemez (hukuki veya yönetim riski; puan geçersiz) |
 
-A company that sits at its sector and historical average on every criterion scores about 54. Scoring 75 or more requires being clearly above average on most criteria.
+Her kriterde sektör ve kendi geçmiş ortalamasında duran bir şirket yaklaşık 54 puan alır. 75 ve üstü için kriterlerin çoğunda ortalamanın belirgin şekilde üstünde olmak gerekir.
 
-Items are scored in steps, so a small price move can push an item across a threshold. The script lists items within 5% of a threshold together with their score on the other side, and flags "Bant duyarlı" (band-sensitive) if those items could move the total into another band.
+Kalemler kademeli puanlandığı için küçük bir fiyat hareketi bir kalemi eşiğin öbür yanına geçirebilir. Betik, bir eşiğe %5'ten yakın kalemleri "Sınırda kalem" notuyla ve eşiğin öbür yanındaki puanıyla raporlar; bu kalemler yüzünden toplam başka bir banda taşınabiliyorsa "Bant duyarlı" uyarısı verir.
 
-Regardless of the total:
-- If a trustee has been appointed to the company or its controlling shareholder, if there is a Capital Markets Board (SPK) criminal complaint or trading ban, or if the stock is under an exchange measure, the result is **Değerlendirilemez**.
-- If equity is negative, the result is **Fırsat yok**.
-- If judicial measures (asset freeze, travel ban, detention, etc.) were taken against the controlling shareholder or top management in the last 12 months, the band is capped at **İzle**, even if the measure was lifted.
-- The band is also capped at **İzle** if there is a net loss over the last 4 quarters, an operating loss over the last 12 months, a Net debt/EBITDA score of 0, a Piotroski score of 2 or lower, stale data (rule 13), or if most of the free float is held by funds under liquidation (rule 15).
+Toplam puan ne olursa olsun:
+- Şirkete veya hâkim ortağına kayyum atanmışsa, SPK suç duyurusu veya işlem yasağı varsa ya da payda borsa tedbiri uygulanıyorsa sonuç **Değerlendirilemez** olur.
+- Özkaynak negatifse sonuç **Fırsat yok** olur.
+- Son 12 ayda hâkim ortak veya üst yönetim hakkında adli tedbir (mal varlığı tedbiri, yurt dışı çıkış yasağı, gözaltı vb.) verilmişse, tedbir kaldırılmış olsa bile bant en fazla **İzle** olabilir.
+- Son 4 çeyrekte net zarar varsa, son 12 ayda faaliyet zararı varsa (kârın tamamı faaliyet dışı kalemlerden geliyorsa), Net borç/FAVÖK puanı 0 ise, Piotroski F-Skoru 2 veya altındaysa, veri bayatsa (aşağıda kural 13) ya da halka açık payların büyük kısmı tasfiyedeki fonlardaysa (kural 15) bant en fazla **İzle** olabilir.
 
-## Data reliability rules
+## Veri güvenilirliği kuralları
 
-Each rule comes from a mistake earlier versions made on real companies:
+Önceki sürümlerin gerçek şirketlerde yaptığı hatalardan çıkarıldı:
 
-1. **True trailing 12 months:** "this year's period + last full year − last year's same period", instead of annualising nine months.
-2. **Cross-check:** Net profit is computed both from KAP filings and from market cap ÷ P/E; a gap above 10% triggers a warning.
-3. **Cyclical peak:** If trailing profit is positive and more than twice both the last full year and the 4-year median, P/E, ROE and EV/EBITDA use normalised (median) earnings. Stops refiners, airlines and steelmakers from looking cheap at the top of the cycle.
-4. **Inflation accounting and outlier years:** For TRY reporters, historical medians use only 2023+ (inflation-adjusted) years. Years where profit or EBITDA was close to zero (P/E > 50, EV/EBITDA > 30) are excluded.
-5. **Sector median:** The company, its subsidiaries and its parent are excluded; only positive P/E and EV/EBITDA values count. No sector comparison if there are fewer than 8 peers, or fewer than 5 values in a given multiple's median. Sector ROE median uses profitable peers only.
-6. **Foreign-currency reporters:** The functional currency is checked for every company (e.g. THYAO and EREGL report in USD, TAVHL in EUR). Net debt/EBITDA is computed in that currency, because the TRY-translated ratio is distorted by exchange rates.
-7. **Inflation restatement:** Older years are brought to current money by chaining TÜİK CPI changes, and verified against the data providers' own restatement.
-8. **One EBITDA definition:** EBITDA is always operating profit + depreciation; other sites' definitions are used only for cross-checks.
-9. **Concession companies:** If most investment is booked outside fixed capex (power distribution, motorways, airports), FCF deducts total investing cash flow, net of financial investments.
-10. **Same-source principle:** A current multiple is compared only with historical and sector values computed the same way. If two sources differ by more than 30% (e.g. because of lease liabilities), the sector comparison is skipped.
-11. **Inflation-accounting gain:** If the net monetary-position gain exceeds half of consolidated net profit, the report warns and shows P/E without it ("loss-making without the gain" if it exceeds profit). If profit is operational (operating profit ÷ pre-tax profit ≥ 0.8), only an info note is shown.
-12. **Legal risk:** Every company is screened for trustees, SPK sanctions and exchange measures; if found, the score is invalid.
-13. **Stale data:** If the price has more than halved since the balance sheet date, or the next statement is overdue, the report warns and caps the band.
-14. **Earnings quality:** Warns if operating profit is less than half of pre-tax profit; with an operating loss, P/E and ROE score 0 and the band is capped. Also warns if part of the profit comes from tax income.
-15. **Fund concentration:** Warns if funds of a single asset manager hold more than 20% of the free float; caps the band if those funds are being liquidated.
-16. **Lease payments:** FCF is computed after lease principal payments, so airlines, retailers and telecoms do not look stronger than they are.
-17. **Minority interests:** If minorities exceed 20% of equity, EV and FCF yield include them.
-18. **Consolidation changes:** Warns if a major subsidiary entered or left consolidation.
-19. **In-period dilution:** If share count rose through a rights issue or conversion after the last full year, Piotroski test 7 fails.
-20. **Free float:** A liquidity note is shown if the free float is below 15%.
+1. **Gerçek son 12 ay:** Dokuz ayı yıllıklandırmak yerine "bu yılın dönemi + geçen yılın tamamı − geçen yılın aynı dönemi" kullanılır.
+2. **Çapraz kontrol:** Net kâr hem KAP'tan hem piyasa değeri ÷ F/K'dan hesaplanır; %10'dan fazla fark varsa rapor uyarı verir.
+3. **Döngüsel zirve:** Son 12 ay kârı pozitifse ve hem son tam yılın hem son 4 yılın medyanının 2 katını aşarsa F/K, ROE ve FD/FAVÖK normalize (medyan) kârla hesaplanır. Rafineri, havayolu, demir-çelik gibi döngüsel şirketlerin zirvede ucuz görünmesini engeller.
+4. **Enflasyon muhasebesi ve uç yıllar:** TL kullanan şirketlerde tarihsel medyan yalnızca 2023 sonrası (TMS 29 uygulanan) yıllardan hesaplanır. Kârın veya FAVÖK'ün neredeyse sıfır olduğu yıllar (F/K > 50, FD/FAVÖK > 30) medyana girmez.
+5. **Sektör medyanı:** Şirket, bağlı ortaklıkları ve hâkim ortağı hariç tutulur; F/K ve FD/FAVÖK medyanına yalnızca pozitif değerler girer. Sektörde 8'den az rakip varsa ya da bir çarpanın medyanına 5'ten az değer giriyorsa o sektör kıyası yapılmaz. Sektör ROE medyanı yalnızca kâr eden rakiplerden hesaplanır.
+6. **Döviz bazlı şirketler:** Fonksiyonel para birimi her şirkette kontrol edilir (ör. THYAO ve EREGL USD, TAVHL EUR). Bu şirketlerde Net borç/FAVÖK şirketin kendi para birimindeki rakamlarla hesaplanır, çünkü TL'ye çevrilmiş oran kur farkı yüzünden şişer.
+7. **Enflasyon düzeltmesi:** Eski yıllar, TÜİK'in TÜFE değişim oranları zincirlenerek son dönemin parasına taşınır. Hesaplanan faktör İş Yatırım'ın kendi düzeltmesiyle karşılaştırılarak doğrulanır; tarihsel hesaplarda kullanılan eski yıl sonları da şirketin açıkladığı ham rakamlarla kontrol edilir.
+8. **Tek FAVÖK tanımı:** FAVÖK her şirkette faaliyet kârı + amortisman olarak hesaplanır; sitelerin farklı FAVÖK tanımları yalnızca çapraz kontrol için kullanılır.
+9. **İmtiyaz şirketleri:** Yatırımların çoğu sabit sermaye kaleminin dışında kaydediliyorsa (elektrik dağıtımı, otoyol, havalimanı), serbest nakit akışı yatırım faaliyetlerinin tamamı düşülerek hesaplanır. Finansal yatırım alımları bu hesaptan önce ayıklanır.
+10. **Aynı kaynak ilkesi:** Güncel bir çarpan yalnızca aynı tanımla hesaplanmış geçmiş ve sektör değerleriyle kıyaslanır. İki kaynağın değeri %30'dan fazla saparsa (ör. kira yükümlülükleri yüzünden) sektör kıyası yapılmaz.
+11. **Enflasyon muhasebesi kazancı:** Net parasal pozisyon kazancı konsolide net kârın yarısını aşarsa rapor uyarı verir ve kazanç hariç F/K'yı gösterir (kazanç kârı aşıyorsa "kazanç hariç zarar"). Kâr faaliyet kaynaklıysa (faaliyet kârı ÷ vergi öncesi kâr ≥ 0,8) kazanç finansman giderleriyle dengelendiği için uyarı yerine bilgi notu verilir.
+12. **Hukuki risk:** Her şirkette kayyum, SPK yaptırımı ve borsa tedbiri taraması yapılır. Bulunursa finansal tablolar şirketin gerçek durumunu göstermeyebileceği için puan geçersiz sayılır. Hâkim ortak veya yönetim hakkında daha hafif adli tedbirler (yurt dışı çıkış yasağı, mal varlığı tedbiri) uyarı verir ve bandı sınırlar.
+13. **Bayat veri:** Bilanço döneminden sonra fiyat yarıdan fazla düştüyse ya da yeni tablo gecikmişse eski rakamlar şirketi olduğundan ucuz gösterir; rapor uyarı verir ve bandı sınırlar.
+14. **Kâr kalitesi:** Faaliyet kârı vergi öncesi kârın yarısından azsa rapor uyarı verir; faaliyet zararı varsa F/K ve ROE 0 puan alır ve bant sınırlanır. Kârın bir kısmı vergi gelirinden geliyorsa da uyarı verilir.
+15. **Fon yoğunlaşması:** Aynı portföy şirketinin fonları halka açık payların %20'sinden fazlasını tutuyorsa rapor uyarı verir; fonlar tasfiyedeyse zorunlu satış riski nedeniyle bant sınırlanır.
+16. **Kira ödemeleri:** Serbest nakit akışından kira anapara ödemeleri düşülür; havayolu, perakende ve telekom şirketleri olduğundan güçlü görünmez.
+17. **Azınlık payları:** Azınlık payları özkaynağın %20'sini aşarsa FD ve SNA verimi azınlık payları eklenerek hesaplanır.
+18. **Konsolidasyon değişikliği:** Önemli bir bağlı ortaklık konsolidasyona girip çıktıysa uyarı verilir.
+19. **Dönem içi seyrelme:** Son tam yıldan sonra bedelli artırım veya dönüştürmeyle pay sayısı arttıysa Piotroski'nin 7. testi başarısız sayılır.
+20. **Halka açıklık:** Halka açıklık %15'in altındaysa likidite notu verilir.
 
-Banks, insurers, factoring and leasing companies, and holdings that consolidate a bank (e.g. Koç, Sabancı) skip EV/EBITDA, Piotroski, FCF and Net debt/EBITDA; the remaining score is rescaled to 100. Missing data is never estimated: if missing items total 25 points or less the rest is rescaled, otherwise the result is "Yetersiz veri" (insufficient data).
+Ayrıca banka, sigorta, faktoring ve leasing şirketlerinde ve banka konsolide eden holdinglerde (ör. Koç, Sabancı) FD/FAVÖK, Piotroski, SNA ve Net borç/FAVÖK hesaplanmaz; kalan puan 100'e ölçeklenir. Holdinglerde solo net nakit ve net aktif değer iskontosu bilgi olarak raporlanır. Eksik veriler tahmin edilmez: eksik kalemler 25 puanı aşmıyorsa kalan puan ölçeklenir, aşıyorsa sonuç "Yetersiz veri" olur.
 
-## Installation
+## Kurulum
 
-### Claude app (claude.ai / desktop)
+### Claude uygulaması (claude.ai / masaüstü)
 
-1. Download `bist-hisse-puanlama.zip` from the [Releases](../../releases/latest) page (it contains only `bist-hisse-puanlama/SKILL.md`).
-2. Upload the ZIP in the skills section of Claude's settings.
+1. **İndirin:** [Son sürüm](../../releases/latest) sayfasından `bist-hisse-puanlama.zip` dosyasını indirin (ZIP'i açmayın).
+2. **Yükleyin:** Claude'da sol menüden **Eklentiler** sayfasını açın (ya da **Ayarlar → Eklentiler → Eklentilere göz at**). Sağ üstteki **Ekle → Eklenti yükle** seçeneğine tıklayın ve ZIP dosyasını açılan alana bırakın. Yüklenen skill **Ayarlar → Eklentiler** sayfasında "Skill · Sizin tarafınızdan" olarak görünür.
+3. **Kontrol edin:**
+   - **Ayarlar → Yetenekler → Dosya oluşturma ve düzenleme** açık olmalı. Skill'ler bu ayar olmadan çalışmaz; puanı hesaplayan Python betiği de bununla çalışır.
+   - Sohbette **web araması** açık olmalı; skill verileri İş Yatırım, Fintables ve KAP'tan toplar.
+   - Sektör verisi için tarayıcı gerekir (Fintables rakip analizi sayfası). Masaüstü uygulamasında **Ayarlar → Yetenekler → Tercih edilen tarayıcı** ayarından yerleşik tarayıcı ya da Claude in Chrome seçilebilir. Tarayıcı yoksa sektör kalemleri hariç tutulur (bkz. Bilinen sınırlamalar).
 
-The skill uses web search and a browser for one sector page, so web access must be enabled in Claude.
+Hazır. Yeni bir sohbette `THYAO'yu puanla` yazın.
 
 ### Claude Code
 
-Clone the repo into your personal skills folder:
+Tek komutla kişisel skill klasörünüze kurun:
 
 ```bash
 git clone https://github.com/zikreddindurmuss/bist-hisse-puanlama.git ~/.claude/skills/bist-hisse-puanlama
 ```
 
-## Usage
+Windows PowerShell'de:
 
+```powershell
+git clone https://github.com/zikreddindurmuss/bist-hisse-puanlama.git "$HOME\.claude\skills\bist-hisse-puanlama"
 ```
-THYAO'ya bak
-Score ASELS, TUPRS and BIMAS
-```
 
-For several companies you get one report each and a summary table sorted by score.
+Güncellemek için aynı klasörde `git pull` çalıştırın.
 
-### Using the scoring script on its own
+## Kullanım
 
-The scoring logic also works without Claude. Collect the data yourself and run:
+Claude'a şirketi hisse koduyla ya da adıyla yazmanız yeterli. Örnek istekler:
+
+| İstek | Ne alırsınız |
+|---|---|
+| `THYAO'yu puanla` | 9 kriterli puan tablosu, bant, riskler, kaynaklar ve 2–3 cümlelik sade özet |
+| `Türk Hava Yolları şu an alım fırsatı mı?` | Aynı rapor; skill "alım fırsatı" sorusuna al/sat demeden puan ve bantla cevap verir |
+| `ASELS, TUPRS ve BIMAS'ı puanla, puana göre sırala` | Her şirket için ayrı rapor ve sonunda sıralı özet tablo |
+| `KCHOL'u puanla, holding iskontosunu da göster` | Holdinglerde solo net nakit ve net aktif değer iskontosu bilgi olarak eklenir |
+| `Bu raporu kart olarak da hazırla` | Rapordan sonra: aynı bilgilerle tek sayfalık, paylaşılabilir rapor kartı |
+| `EREGL'in puanında hangi kalemler sınırda?` | Rapordan sonra: eşiğe yakın kalemler ve bandın değişip değişmeyeceği |
+
+Bir analiz yaklaşık 5 dakika, isteğe bağlı rapor kartı yaklaşık 2 dakika sürer (bkz. Bilinen sınırlamalar).
+
+### Puanlama betiğini tek başına kullanmak
+
+Puanlama mantığı Claude'dan bağımsız da çalışır. Verileri kendiniz toplayıp betiği çalıştırabilirsiniz:
 
 ```bash
 python3 scripts/puanla.py examples/test-14-hisse-v3.2.json
 ```
 
-`scripts/puanla.py` is an exact copy of the script at the end of `SKILL.md`. Input fields are documented in `SKILL.md` (in Turkish).
+`scripts/puanla.py`, `SKILL.md` dosyasının sonundaki betiğin birebir kopyasıdır. Girdi alanları `SKILL.md` içinde açıklanmıştır.
 
-## Known limitations
+## Bilinen sınırlamalar
 
-- **This is a value screen.** It answers "is this company cheap and sound?", not "does growth justify today's price?". Re-rated growth companies (e.g. ASELS) score poorly on valuation.
-- FCF can be negative during heavy investment periods; the report then shows a maintenance-capex FCF yield as information only.
-- Historical multiples are behind paywalls on many sites; the skill works with open-source year-end values.
-- Holding NAV discounts are shown as information only.
-- Sector medians depend on the data provider's classification. For companies without a direct BIST peer (e.g. Tüpraş, Aselsan) the sector comparison is rough.
-- Piotroski tests use the last two full fiscal years, as in the original method, so they miss the latest intra-year developments.
-- The financial statement service depends on İş Yatırım's website; the JavaScript snippet in `SKILL.md` may need updating if the site changes.
-- In lease-heavy sectors, sites' EBITDA and EV definitions can differ widely; the skill then skips the sector comparison, so the score rests on fewer items.
-- The company reports in `examples/` were produced with 2.x versions; run `examples/test-14-hisse-v3.2.json` through the script for current scores.
+- **Bu bir değer taramasıdır.** Skill "şirket ucuz ve sağlam mı" sorusunu cevaplar, "büyüme bugünkü fiyatı hak ediyor mu" sorusunu cevaplamaz. Sipariş birikimi veya büyüme beklentisi kriterlere girmez; piyasa tarafından yeniden fiyatlanmış büyüme şirketleri (ör. ASELS) değerleme kalemlerinden puan alamaz.
+- Yoğun yatırım dönemindeki şirketlerde serbest nakit akışı negatif çıkabilir. Rapor bu durumda bakım yatırımı varsayımıyla hesaplanan SNA verimini bilgi olarak gösterir, ama puana katmaz.
+- Tarihsel çarpan verileri birçok sitede ücretli üyelik arkasındadır; skill açık kaynaklardaki yıl sonu değerleriyle çalışır.
+- Holdinglerde net aktif değer iskontosu puana girmez; tutarlı bir tarihsel ortalama bulunamadığı için yalnızca bilgi olarak gösterilir.
+- Sektör medyanları veri sağlayıcının sektör sınıflandırmasına bağlıdır. BIST'te doğrudan rakibi olmayan şirketlerde (ör. Tüpraş, Aselsan) sektör kıyası kabadır.
+- Piotroski testleri, özgün yönteme uygun olarak son iki tam mali yıl üzerinden yapılır; bu yüzden yıl içindeki en son gelişmeleri yansıtmaz.
+- Mali tablo servisi İş Yatırım'ın sitesine bağlıdır; site yapısı değişirse `SKILL.md` içindeki JavaScript parçasının güncellenmesi gerekebilir.
+- Kira yoğun sektörlerde sitelerin FAVÖK ve FD tanımları birbirinden çok farklı olabilir; skill bu durumda sektör kıyasını atlar, bu da puanı daha az kaleme dayandırır.
+- Fintables rakip analizi sayfası tarayıcı gerektirir; tarayıcı aracı olmayan kullanıcılarda sektör verisi eksik kalabilir. Bu durumda sektör kalemleri hariç tutulur ve puan daha az kaleme dayanır.
+- Bir hisse analizi kısa bir soru-cevaptan çok daha uzun sürer ve daha çok kullanım harcar, çünkü skill her şirkette onlarca sayfa ve tablo okur. Testte (SISE, Kasım 2026) analiz yaklaşık 5 dakika, rapor kartı yaklaşık 2 dakika sürdü ve kullanım limitinin yaklaşık %5'ini harcadı; oran planınıza göre değişir. Aynı anda çok sayıda şirket istemek limiti zorlayabilir.
+- `examples/eski-2x/` altındaki şirket raporları 2.x sürümleriyle üretildi ve v3.2 puanlarıyla tutmaz (ör. THYAO 2.x'te 55, v3.2'de 41). Fark betikten değil, v3.x'te değişen veri toplama kurallarından gelir. Güncel puanlar için `examples/test-14-hisse-v3.2.json` dosyasını betikle çalıştırın.
 
-## Contributing
+## Katkı
 
-Thresholds were tuned on real company analyses and are open to improvement. Send suggestions as issues or pull requests. If a proposal changes a threshold, please compare old and new scores for a few companies.
+Eşikler gerçek şirket analizleriyle ayarlanmıştır ve geliştirilmeye açıktır. Önerilerinizi issue veya pull request olarak gönderebilirsiniz. Eşik değiştiren bir öneride lütfen birkaç şirketin eski ve yeni puanını karşılaştırın.
 
-## License
+## Lisans
 
 [MIT](LICENSE)
 
-## Disclaimer
+## Uyarı
 
-This project is for education and personal analysis. Its scores are not investment advice; investment advisory services may only be provided by licensed institutions. Data comes from third-party sources and may be wrong, incomplete or delayed.
+Bu proje eğitim ve kişisel analiz amaçlıdır. Üretilen puanlar yatırım tavsiyesi değildir; yatırım danışmanlığı hizmeti yalnızca yetkili kuruluşlarca verilebilir. Veriler üçüncü taraf kaynaklardan alınır ve hatalı, eksik ya da gecikmeli olabilir.
