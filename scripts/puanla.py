@@ -147,7 +147,7 @@ def puanla(d):
         if kendi and ft and kendi > 0 and ft > 0 and abs(ft / kendi - 1) > KAYNAK_SAPMA and f"{alan}_sektor" not in haric                 and not (alan == "fd_favok" and (d.get("azinlik_payi_orani") or 0) > 0.2):  # 3.16: fark beklenir
             haric[f"{alan}_sektor"] = "tanım farkı"
             notlar.append(f"UYARI: {ETIKET[alan]} tanım farkı. Kendi hesap {kendi:g}, Fintables {ft:g} (%{abs(ft / kendi - 1) * 100:.0f} sapma); "
-                          "sektör kıyası yapılmadı (3.4). Nedeni çoğunlukla kira yükümlülükleri, azınlık payı veya dönem farkı.")
+                          "sektör kıyası yapılmadı (3.4). Nedeni çoğunlukla FAVÖK tanımı (ör. diğer faaliyet gelir/giderleri), azınlık payı veya dönem farkı.")
 
     # Faaliyet zararı (3.13): kârın tamamı faaliyet dışıysa kâra dayalı çarpanlar ucuzluk göstermez.
     fko_ = d.get("faaliyet_kari_orani")

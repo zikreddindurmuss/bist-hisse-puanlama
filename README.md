@@ -21,7 +21,7 @@ Güncel (v3.2) puanlar için 14 hisselik test girdisi: [`examples/test-14-hisse-
 
 ### Neden var?
 
-Genel amaçlı hisse tarayıcıları Türkiye verisinde yanılır. Türk şirketleri 2023'ten beri tablolarını enflasyona göre düzeltiyor; kârlar çoğu zaman parasal pozisyon kazançlarıyla şişiyor, birçok büyük şirket USD ya da EUR ile raporluyor ve veri siteleri tanımlarda birbirini tutmuyor. Bu skill'deki her kural, önceki bir sürümün gerçek bir şirkette yaptığı gerçek bir hatadan doğdu.
+Genel amaçlı hisse tarayıcıları Türkiye verisinde yanılır. Banka dışı şirketler 2023 yıl sonundan beri tablolarını enflasyona göre düzeltiyor ve kârların önemli bir kısmı nakde dönüşmeyen parasal pozisyon kazançlarından geliyor. 41 borsa şirketi kayıtlarını USD ya da EUR ile tutuyor, veri siteleri de FAVÖK gibi kalemleri farklı tanımlıyor. Bu skill'deki her kural, önceki bir sürümün gerçek bir şirkette yaptığı gerçek bir hatadan doğdu.
 
 ## Örnek çıktı
 
@@ -99,7 +99,7 @@ Toplam puan ne olursa olsun:
 7. **Enflasyon düzeltmesi:** Eski yıllar, TÜİK'in TÜFE değişim oranları zincirlenerek son dönemin parasına taşınır. Hesaplanan faktör İş Yatırım'ın kendi düzeltmesiyle karşılaştırılarak doğrulanır; tarihsel hesaplarda kullanılan eski yıl sonları da şirketin açıkladığı ham rakamlarla kontrol edilir.
 8. **Tek FAVÖK tanımı:** FAVÖK her şirkette faaliyet kârı + amortisman olarak hesaplanır; sitelerin farklı FAVÖK tanımları yalnızca çapraz kontrol için kullanılır.
 9. **İmtiyaz şirketleri:** Yatırımların çoğu sabit sermaye kaleminin dışında kaydediliyorsa (elektrik dağıtımı, otoyol, havalimanı), serbest nakit akışı yatırım faaliyetlerinin tamamı düşülerek hesaplanır. Finansal yatırım alımları bu hesaptan önce ayıklanır.
-10. **Aynı kaynak ilkesi:** Güncel bir çarpan yalnızca aynı tanımla hesaplanmış geçmiş ve sektör değerleriyle kıyaslanır. İki kaynağın değeri %30'dan fazla saparsa (ör. kira yükümlülükleri yüzünden) sektör kıyası yapılmaz.
+10. **Aynı kaynak ilkesi:** Güncel bir çarpan yalnızca aynı tanımla hesaplanmış geçmiş ve sektör değerleriyle kıyaslanır. İki kaynağın değeri %30'dan fazla saparsa (ör. sitelerin FAVÖK'e diğer faaliyet gelir ve giderlerini katmaması yüzünden) sektör kıyası yapılmaz.
 11. **Enflasyon muhasebesi kazancı:** Net parasal pozisyon kazancı konsolide net kârın yarısını aşarsa rapor uyarı verir ve kazanç hariç F/K'yı gösterir (kazanç kârı aşıyorsa "kazanç hariç zarar"). Kâr faaliyet kaynaklıysa (faaliyet kârı ÷ vergi öncesi kâr ≥ 0,8) kazanç finansman giderleriyle dengelendiği için uyarı yerine bilgi notu verilir.
 12. **Hukuki risk:** Her şirkette kayyum, SPK yaptırımı ve borsa tedbiri taraması yapılır. Bulunursa finansal tablolar şirketin gerçek durumunu göstermeyebileceği için puan geçersiz sayılır. Hâkim ortak veya yönetim hakkında daha hafif adli tedbirler (yurt dışı çıkış yasağı, mal varlığı tedbiri) uyarı verir ve bandı sınırlar.
 13. **Bayat veri:** Bilanço döneminden sonra fiyat yarıdan fazla düştüyse ya da yeni tablo gecikmişse eski rakamlar şirketi olduğundan ucuz gösterir; rapor uyarı verir ve bandı sınırlar.
@@ -176,7 +176,7 @@ python3 scripts/puanla.py examples/test-14-hisse-v3.2.json
 - Sektör medyanları veri sağlayıcının sektör sınıflandırmasına bağlıdır. BIST'te doğrudan rakibi olmayan şirketlerde (ör. Tüpraş, Aselsan) sektör kıyası kabadır.
 - Piotroski testleri, özgün yönteme uygun olarak son iki tam mali yıl üzerinden yapılır; bu yüzden yıl içindeki en son gelişmeleri yansıtmaz.
 - Mali tablo servisi İş Yatırım'ın sitesine bağlıdır; site yapısı değişirse `SKILL.md` içindeki JavaScript parçasının güncellenmesi gerekebilir.
-- Kira yoğun sektörlerde sitelerin FAVÖK ve FD tanımları birbirinden çok farklı olabilir; skill bu durumda sektör kıyasını atlar, bu da puanı daha az kaleme dayandırır.
+- Bazı sektörlerde (ör. vadeli alımla çalışan perakende) sitelerin FAVÖK tanımları birbirinden çok farklı olabilir; skill bu durumda sektör kıyasını atlar, bu da puanı daha az kaleme dayandırır.
 - Fintables rakip analizi sayfası tarayıcı gerektirir; tarayıcı aracı olmayan kullanıcılarda sektör verisi eksik kalabilir. Bu durumda sektör kalemleri hariç tutulur ve puan daha az kaleme dayanır.
 - Bir hisse analizi kısa bir soru-cevaptan çok daha uzun sürer ve daha çok kullanım harcar, çünkü skill her şirkette onlarca sayfa ve tablo okur. Testte (SISE, Kasım 2026) analiz yaklaşık 5 dakika, rapor kartı yaklaşık 2 dakika sürdü ve kullanım limitinin yaklaşık %5'ini harcadı; oran planınıza göre değişir. Aynı anda çok sayıda şirket istemek limiti zorlayabilir.
 - `examples/eski-2x/` altındaki şirket raporları 2.x sürümleriyle üretildi ve v3.2 puanlarıyla tutmaz (ör. THYAO 2.x'te 55, v3.2'de 41). Fark betikten değil, v3.x'te değişen veri toplama kurallarından gelir. Güncel puanlar için `examples/test-14-hisse-v3.2.json` dosyasını betikle çalıştırın.

@@ -21,7 +21,7 @@ Current (v3.2) scores: the 14-stock test input [`examples/test-14-hisse-v3.2.jso
 
 ### Why it exists
 
-Generic stock screeners break on Turkish data. Since 2023, Turkish companies restate their financials for inflation, profits are often inflated by monetary-position gains, many large companies report in USD or EUR, and data sites disagree on definitions. Each rule in this skill comes from a real mistake an earlier version made on a real company.
+Generic stock screeners break on Turkish data. Since year-end 2023, Turkish non-bank companies restate their financials for inflation, and a large share of profit often comes from non-cash monetary-position gains. 41 listed companies keep their books in USD or EUR, and data sites define items such as EBITDA differently. Each rule in this skill comes from a real mistake an earlier version made on a real company.
 
 ## Sample output
 
@@ -95,11 +95,11 @@ Each rule comes from a mistake earlier versions made on real companies:
 3. **Cyclical peak:** If trailing profit is positive and more than twice both the last full year and the 4-year median, P/E, ROE and EV/EBITDA use normalised (median) earnings. Stops refiners, airlines and steelmakers from looking cheap at the top of the cycle.
 4. **Inflation accounting and outlier years:** For TRY reporters, historical medians use only 2023+ (inflation-adjusted) years. Years where profit or EBITDA was close to zero (P/E > 50, EV/EBITDA > 30) are excluded.
 5. **Sector median:** The company, its subsidiaries and its parent are excluded; only positive P/E and EV/EBITDA values count. No sector comparison if there are fewer than 8 peers, or fewer than 5 values in a given multiple's median. Sector ROE median uses profitable peers only.
-6. **Foreign-currency reporters:** The functional currency is checked for every company (e.g. THYAO and EREGL report in USD, TAVHL in EUR). Net debt/EBITDA is computed in that currency, because the TRY-translated ratio is distorted by exchange rates.
+6. **Foreign-currency reporters:** The functional currency is checked for every company (e.g. THYAO and EREGL use USD, TAVHL EUR). Net debt/EBITDA is computed in that currency, because the TRY-translated ratio is distorted by exchange rates.
 7. **Inflation restatement:** Older years are brought to current money by chaining TÜİK CPI changes, and verified against the data providers' own restatement.
 8. **One EBITDA definition:** EBITDA is always operating profit + depreciation; other sites' definitions are used only for cross-checks.
 9. **Concession companies:** If most investment is booked outside fixed capex (power distribution, motorways, airports), FCF deducts total investing cash flow, net of financial investments.
-10. **Same-source principle:** A current multiple is compared only with historical and sector values computed the same way. If two sources differ by more than 30% (e.g. because of lease liabilities), the sector comparison is skipped.
+10. **Same-source principle:** A current multiple is compared only with historical and sector values computed the same way. If two sources differ by more than 30% (e.g. because a site leaves other operating income and expenses out of EBITDA), the sector comparison is skipped.
 11. **Inflation-accounting gain:** If the net monetary-position gain exceeds half of consolidated net profit, the report warns and shows P/E without it ("loss-making without the gain" if it exceeds profit). If profit is operational (operating profit ÷ pre-tax profit ≥ 0.8), only an info note is shown.
 12. **Legal risk:** Every company is screened for trustees, SPK sanctions and exchange measures; if found, the score is invalid.
 13. **Stale data:** If the price has more than halved since the balance sheet date, or the next statement is overdue, the report warns and caps the band.
@@ -176,7 +176,7 @@ python3 scripts/puanla.py examples/test-14-hisse-v3.2.json
 - Sector medians depend on the data provider's classification. For companies without a direct BIST peer (e.g. Tüpraş, Aselsan) the sector comparison is rough.
 - Piotroski tests use the last two full fiscal years, as in the original method, so they miss the latest intra-year developments.
 - The financial statement service depends on İş Yatırım's website; the JavaScript snippet in `SKILL.md` may need updating if the site changes.
-- In lease-heavy sectors, sites' EBITDA and EV definitions can differ widely; the skill then skips the sector comparison, so the score rests on fewer items.
+- In some sectors (e.g. retailers buying on supplier credit), sites' EBITDA definitions can differ widely; the skill then skips the sector comparison, so the score rests on fewer items.
 - The Fintables peer-analysis page needs a browser; users without a browser tool may end up with missing sector data. Sector items are then excluded and the score rests on fewer items.
 - A stock analysis takes much longer and uses more of your usage than a quick question, because the skill reads dozens of pages and tables per company. In testing (SISE, November 2026) the analysis took about 5 minutes, the report card about 2 more, and together they used roughly 5% of the usage limit; the share depends on your plan. Asking for many companies at once may strain the limit.
 - The company reports in `examples/eski-2x/` were produced with 2.x versions and do not match v3.2 scores (e.g. THYAO 55 in 2.x, 41 in v3.2). The difference comes from data-collection rules changed in v3.x, not from the script. Run `examples/test-14-hisse-v3.2.json` through the script for current scores.

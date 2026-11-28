@@ -1,5 +1,10 @@
 # Değişiklik günlüğü
 
+## Yayınlanmamış
+Açıklama düzeltmesi; puanlama kuralları değişmedi.
+- FD/FAVÖK tanım farkının nedeni düzeltildi (3.4, 3.8). MGROS'ta 7,75 ile 2,34 arasındaki fark kira yükümlülüklerinden değil, Fintables'ın FAVÖK'e esas faaliyetlerden diğer gelir ve giderleri (çoğunlukla vadeli alımların vade farkı) katmamasından geliyor; FD iki kaynakta aynı. Betiğin tanım farkı uyarısındaki neden metni de buna göre güncellendi.
+- README "Neden var?" bölümündeki genel ifadeler kaynaklı rakamlarla düzeltildi: TMS 29 banka dışı şirketlerde 2023 yıl sonundan beri uygulanıyor; 41 borsa şirketi kayıtlarını USD ya da EUR ile tutuyor ("raporluyor" değil, tablolar TL'ye çevrilerek sunuluyor).
+
 ## 3.2.1 – 28 Kasım 2026
 Kullanıcı geri bildirimleri ve ilk uçtan uca kurulum testi. Puanlama kuralları değişmedi; 14 hissenin puanı ve bandı aynı.
 - Sade özet: her rapor, teknik bilgisi olmayan okuyucu için 2–3 cümlelik bir "Kısaca" bölümüyle bitiyor. Bu bölüm şirketin durumunu, en önemli riski ve takip edilmesi gerekeni anlatıyor; al, sat, tut gibi yönlendirici ifadeler kullanmıyor.
