@@ -21,7 +21,7 @@ Current (v3.2) scores: the 14-stock test input [`examples/test-14-hisse-v3.2.jso
 
 ### Why it exists
 
-Generic stock screeners break on Turkish data. Since year-end 2023, Turkish non-bank companies restate their financials for inflation, and a large share of profit often comes from non-cash monetary-position gains. 41 listed companies keep their books in USD or EUR, and data sites define items such as EBITDA differently. Each rule in this skill comes from a real mistake an earlier version made on a real company.
+Generic stock screeners break on Turkish data. Since year-end 2023, Turkish non-bank companies restate their financials for inflation, and a large share of profit often comes from non-cash monetary-position gains. As of October 2026, 41 listed companies keep their books in USD or EUR, and data sites define items such as EBITDA differently. Each rule in this skill comes from a real mistake an earlier version made on a real company.
 
 ## Sample output
 
@@ -65,7 +65,7 @@ In plain words (translated from the Turkish report): "The company is currently l
 | Consistency (10) | Profit record | 6 | Profitable years out of the last 5 |
 | | Dividend record | 4 | Years out of the same 5 with a cash dividend |
 
-All thresholds are written in [`SKILL.md`](SKILL.md) and in the script. Current version: **v3.2.1** ([changelog](CHANGELOG.md), in Turkish).
+All thresholds are written in [`SKILL.md`](SKILL.md) and in the script. Current version: **v3.2.2** ([changelog](CHANGELOG.md), in Turkish).
 
 ## Bands and vetoes
 

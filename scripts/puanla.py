@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BIST hisse puanlama v3.2.1. Kullanım: python3 puanla.py girdi.json
+"""BIST hisse puanlama v3.2.2. Kullanım: python3 puanla.py girdi.json
 
 Girdi: tek şirket için bir JSON nesnesi ya da nesnelerden oluşan bir liste.
 Bilinmeyen değerler null bırakılır; betik eksik ağırlığı kendisi hesaplar.

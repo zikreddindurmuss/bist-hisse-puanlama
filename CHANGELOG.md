@@ -1,7 +1,10 @@
 # Değişiklik günlüğü
 
-## Yayınlanmamış
-Açıklama düzeltmesi; puanlama kuralları değişmedi.
+## 3.2.2 – 28 Kasım 2026
+Açıklama ve veri toplama düzeltmeleri. Puanlama kuralları değişmedi; 14 hissenin puanı ve bandı aynı.
+- Fintables finansal tablo kodu düzeltildi (adım 2): sayfa başlıkları "2026/9" ve alt satırda "E" olarak geldiği için eski kod hiçbir dönemi bulamıyor, kira ödemeleri ve işletme nakit akışı boş dönüyordu.
+- Fintables'ın FAVÖK tanımı MGROS, SISE ve BIMAS'ta doğrulandı: esas faaliyetlerden diğer gelir ve giderler FAVÖK'e katılmıyor; üç şirkette FD/FAVÖK farkını %1 içinde açıklıyor.
+- TÜFE tablosunda 2022 yıl sonu için zincirleme faktör 2,3493 yerine 2,3494 (1,4438 × 1,3089 × 1,2432).
 - FD/FAVÖK tanım farkının nedeni düzeltildi (3.4, 3.8). MGROS'ta 7,75 ile 2,34 arasındaki fark kira yükümlülüklerinden değil, Fintables'ın FAVÖK'e esas faaliyetlerden diğer gelir ve giderleri (çoğunlukla vadeli alımların vade farkı) katmamasından geliyor; FD iki kaynakta aynı. Betiğin tanım farkı uyarısındaki neden metni de buna göre güncellendi.
 - README "Neden var?" bölümündeki genel ifadeler kaynaklı rakamlarla düzeltildi: TMS 29 banka dışı şirketlerde 2023 yıl sonundan beri uygulanıyor; 41 borsa şirketi kayıtlarını USD ya da EUR ile tutuyor ("raporluyor" değil, tablolar TL'ye çevrilerek sunuluyor).
 

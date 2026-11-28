@@ -21,7 +21,7 @@ Güncel (v3.2) puanlar için 14 hisselik test girdisi: [`examples/test-14-hisse-
 
 ### Neden var?
 
-Genel amaçlı hisse tarayıcıları Türkiye verisinde yanılır. Banka dışı şirketler 2023 yıl sonundan beri tablolarını enflasyona göre düzeltiyor ve kârların önemli bir kısmı nakde dönüşmeyen parasal pozisyon kazançlarından geliyor. 41 borsa şirketi kayıtlarını USD ya da EUR ile tutuyor, veri siteleri de FAVÖK gibi kalemleri farklı tanımlıyor. Bu skill'deki her kural, önceki bir sürümün gerçek bir şirkette yaptığı gerçek bir hatadan doğdu.
+Genel amaçlı hisse tarayıcıları Türkiye verisinde yanılır. Banka dışı şirketler 2023 yıl sonundan beri tablolarını enflasyona göre düzeltiyor ve kârların önemli bir kısmı nakde dönüşmeyen parasal pozisyon kazançlarından geliyor. Ekim 2026 itibarıyla 41 borsa şirketi kayıtlarını USD ya da EUR ile tutuyor, veri siteleri de FAVÖK gibi kalemleri farklı tanımlıyor. Bu skill'deki her kural, önceki bir sürümün gerçek bir şirkette yaptığı gerçek bir hatadan doğdu.
 
 ## Örnek çıktı
 
@@ -65,7 +65,7 @@ Kısaca: "Şirket asıl işinden şu an zarar ediyor; tablolardaki kârın tamam
 | İstikrar (10) | Kâr istikrarı | 6 | Son 5 tam yılın kaçında kâr edildi |
 | | Temettü sürekliliği | 4 | Aynı 5 yılın kaçının kârından nakit temettü dağıtıldı |
 
-Bütün eşikler [`SKILL.md`](SKILL.md) dosyasında ve betikte yazılıdır. Güncel sürüm: **v3.2.1** ([değişiklik günlüğü](CHANGELOG.md)).
+Bütün eşikler [`SKILL.md`](SKILL.md) dosyasında ve betikte yazılıdır. Güncel sürüm: **v3.2.2** ([değişiklik günlüğü](CHANGELOG.md)).
 
 ## Bantlar ve vetolar
 
