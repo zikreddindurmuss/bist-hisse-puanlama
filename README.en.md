@@ -111,7 +111,7 @@ Each rule comes from a mistake earlier versions made on real companies:
 19. **In-period dilution:** If share count rose through a rights issue or conversion after the last full year, Piotroski test 7 fails.
 20. **Free float:** A liquidity note is shown if the free float is below 15%.
 
-Banks, insurers, factoring and leasing companies, and holdings that consolidate a bank (e.g. Koç, Sabancı) skip EV/EBITDA, Piotroski, FCF and Net debt/EBITDA; the remaining score is rescaled to 100. Missing data is never estimated: if missing items total 25 points or less the rest is rescaled, otherwise the result is "Yetersiz veri" (insufficient data).
+Banks, insurers, factoring and leasing companies, and holdings that consolidate a bank (e.g. Koç, Sabancı) skip EV/EBITDA, Piotroski, FCF and Net debt/EBITDA; the remaining score is rescaled to 100. These skipped items do not count as missing data. Missing data is never estimated: if items that could not be found total no more than 25% of the score universe that applies to the company (25 of 100 points for industrials, 12 of the remaining 48 points for financials) the rest is rescaled, otherwise the result is "Yetersiz veri" (insufficient data).
 
 ## Installation
 

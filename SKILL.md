@@ -3,7 +3,7 @@ name: "bist-hisse-puanlama"
 description: "Kullanıcı bir BIST şirketi veya hisse kodu verip alım fırsatı olup olmadığını sorduğunda: 9 kriterle 100 üzerinden puanla ve bant ver."
 ---
 
-# BIST Hisse Puanlama (v3.3.0)
+# BIST Hisse Puanlama (v3.3.1)
 
 Kullanıcı bir veya birden fazla BIST şirketi (ad ya da hisse kodu) verdiğinde, her şirketi aşağıdaki 4 grup ve 9 kriterle 100 üzerinden puanla. Sonuç bir analizdir, yatırım tavsiyesi değildir; nihai karar kullanıcınındır. Skill bir değer taramasıdır: "şirket ucuz ve sağlam mı" sorusunu cevaplar, "büyüme bugünkü fiyatı hak ediyor mu" sorusunu cevaplamaz. Yeniden fiyatlanmış büyüme şirketleri bu yüzden düşük puan alabilir; bunu raporda belirt.
 
@@ -18,7 +18,7 @@ Puanları asla kafadan verme. Ham verileri bir JSON dosyasına yaz ve bu dosyan�
 
 ## 1. Şirketi netleştir
 - Hisse kodunu ve sektörünü belirle (ör. "Türk Hava Yolları" → THYAO).
-- Banka, sigorta, faktoring, leasing gibi finansal şirketse JSON'da `"finansal": true` yap. Bu şirketlerde FD/FAVÖK, Piotroski, SNA ve Net borç/FAVÖK hesaplanmaz; betik kalan puanı 100'e ölçekler.
+- Banka, sigorta, faktoring, leasing gibi finansal şirketse JSON'da `"finansal": true` yap. Bu şirketlerde FD/FAVÖK, Piotroski, SNA ve Net borç/FAVÖK hesaplanmaz; betik kalan puanı 100'e ölçekler. Hesaplanmayan bu kalemler (52 puan) eksik veri sayılmaz; eksik veri eşiği kalan 48 puanlık evrene uygulanır (12 puan).
 - **Bankalar (3.20):** BDDK kararıyla TMS 29 uygulamayan bankaların tabloları ham gelir; TÜFE faktörü uygulanmaz. İş Yatırım'da `UFRS` grubundan gelir ve kalem kodları farklıdır: 1Z aktif toplamı, 2O özkaynaklar, 3Z net dönem kârı.
 - **Banka konsolide eden holdingler** (ör. Yapı Kredi'yi konsolide eden Koç, Akbank'ı konsolide eden Sabancı): konsolide tablolarda finans sektörü kalemleri varsa (İş Yatırım'da 1AD/1BA "Finans Sektörü Faaliyetlerinden Alacaklar" veya 2AAGB/2BC "Finans Sektörü Faaliyetlerinden Borçlar" sıfırdan farklı ve toplam varlıkların %10'unu aşıyorsa) net borç, nakit akışı ve FAVÖK banka mevduat ve kredileriyle karışır. Bu şirketleri de `"finansal": true` ve `"banka_konsolide": true` ile puanla. Holding solo (yalnızca holding şirketinin) net nakit veya borcunu holdingin yatırımcı sunumundan bul ve `holding_net_nakit` (milyon TL; net borçsa negatif) ile `holding_net_nakit_aciklama` (ör. "815 milyon USD, 2025 sonu") alanlarına yaz (tutar yalnızca dövizle açıklanmışsa `holding_net_nakit` alanını `null` bırakıp açıklamaya yaz); betik bilgi satırı olarak gösterir. Finans kalemi olmayan ya da payı küçük olan holdingler sanayi yoluyla puanlanır.
 - **Azınlık payı yüksek şirketler** (ör. CCOLA'yı %50,3 payla konsolide eden AEFES): azınlık payları (2ODA) toplam özkaynağın (2N) %20'sini aşıyorsa piyasa değeri yalnızca ana ortaklığın payını yansıtırken FAVÖK, net borç ve nakit akışı bağlı ortaklıkların tamamını içerir. Bu şirketlerde 3.16'yı uygula.
@@ -71,7 +71,7 @@ Toplanacaklar (en güncel bilanço dönemi):
 - Son 12 ay ve son 3 yılın serbest nakit akışı
 - Son 5 tam yılın net kârları ve bu yılların kârından dağıtılan nakit temettüler (ödeme tarihleriyle)
 
-Bulunamayan bir veriyi asla tahmin etme; JSON'da `null` bırak. Betik eksik ağırlığı hesaplar: eksik kalemler toplam 25 puanı aşmıyorsa kalan puan 100'e ölçeklenir, aşıyorsa sonuç "Yetersiz veri" olur.
+Bulunamayan bir veriyi asla tahmin etme; JSON'da `null` bırak. Betik eksik ağırlığı hesaplar: eksik kalemler şirkete uygulanan puan evreninin %25'ini aşmıyorsa kalan puan 100'e ölçeklenir, aşıyorsa sonuç "Yetersiz veri" olur. Puan evreni sanayi şirketlerinde 100 puandır (eşik 25 puan); finansal şirketlerde hesaplanmayan kalemler (FD/FAVÖK, Piotroski, SNA, Net borç/FAVÖK; 52 puan) evrenden baştan çıkar, evren 48 puan, eşik 12 puandır. Bu kalemler eksik sayılmaz; eşik yalnızca bulunamayan veriler içindir.
 
 ## 3. Veri güvenilirliği kuralları
 Bu kurallar puanlamadan önce uygulanır ve sonuçları raporun notlarında belirtilir.
@@ -298,7 +298,7 @@ Tasarım kuralları:
 
 ```python
 #!/usr/bin/env python3
-"""BIST hisse puanlama v3.3.0. Kullanım: python3 puanla.py girdi.json
+"""BIST hisse puanlama v3.3.1. Kullanım: python3 puanla.py girdi.json
 
 Girdi: tek şirket için bir JSON nesnesi ya da nesnelerden oluşan bir liste.
 Bilinmeyen değerler null bırakılır; betik eksik ağırlığı kendisi hesaplar.
@@ -314,6 +314,7 @@ BANT = [(0.6, 1.0), (0.8, 0.8), (1.0, 0.6), (1.2, 0.4), (1.5, 0.2)]
 TARIHSEL_UST = {"fk": 50.0, "fd_favok": 30.0, "pddd": None}
 MIN_TARIHSEL_YIL = 2
 ETIKET = {"fk": "F/K", "fd_favok": "FD/FAVÖK", "pddd": "PD/DD"}
+EKSIK_ORAN = 0.25  # eksik kalemler puan evreninin bu oranını aşarsa "Yetersiz veri"
 MIN_SEKTOR_SIRKET = 8   # 3.5: daha az rakip varsa sektör kıyası yapılmaz
 MIN_SEKTOR_KARLI = 5    # 3.6: kâr eden rakip sayısı bundan azsa ROE sektör kıyası yapılmaz
 DUSUK_HALKA_ACIKLIK = 15.0
@@ -528,12 +529,13 @@ def puanla(d):
     ty = d.get("temettu_yil_5")
     kalemler.append(("İstikrar", "Temettü sürekliliği", 4, None if ty is None else TEMETTU.get(int(ty), 0.0), False, "temettu"))
 
-    kazanilan = mevcut = eksik = 0.0
+    kazanilan = mevcut = eksik = evren = 0.0
     satirlar = []
     for grup, ad, maks, y, fin_haric, anahtar in kalemler:
         if finansal and fin_haric:
             satirlar.append((grup, ad, maks, "finansal şirket – hariç"))
             continue
+        evren += maks  # şirkete uygulanan puan evreni (finansalda hesaplanmayan kalemler dışarıda)
         if anahtar in haric:
             satirlar.append((grup, ad, maks, f"hariç ({haric[anahtar]})"))
             continue
@@ -677,9 +679,12 @@ def puanla(d):
     sinirlar = [s for s in sinirlar if s]
     notlar.extend(s[0] for s in sinirlar)
     sonuc = {"kod": d.get("kod"), "satirlar": satirlar, "notlar": notlar}
-    if not finansal and eksik > 25:
+    # Eksik veri eşiği: puan evreninin %25'i (sanayide 100 → 25 puan, finansal şirkette 48 → 12 puan).
+    # Finansalda hesaplanmayan kalemler eksik sayılmaz; eşik yalnızca bulunamayan veriler içindir.
+    esik = evren * EKSIK_ORAN
+    if eksik > esik:
         sonuc.update(toplam=None, bant="Değerlendirilemez" if hukuki else "Yetersiz veri", vetolar=[], veto_kosullari=[])
-        notlar.append(f"Eksik kalemlerin ağırlığı {eksik:g} puan (> 25); puan verilmedi.")
+        notlar.append(f"Eksik kalemlerin ağırlığı {eksik:g} puan (> {esik:g}, puan evreni {evren:g} puanın %25'i); puan verilmedi.")
         return sonuc
     if finansal:
         notlar.append("Finansal şirket: FD/FAVÖK, Piotroski, SNA ve Net borç/FAVÖK hariç; kalan puan 100'e ölçeklendi.")

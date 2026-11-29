@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BIST hisse puanlama v3.3.0. Kullanım: python3 puanla.py girdi.json
+"""BIST hisse puanlama v3.3.1. Kullanım: python3 puanla.py girdi.json
 
 Girdi: tek şirket için bir JSON nesnesi ya da nesnelerden oluşan bir liste.
 Bilinmeyen değerler null bırakılır; betik eksik ağırlığı kendisi hesaplar.
@@ -15,6 +15,7 @@ BANT = [(0.6, 1.0), (0.8, 0.8), (1.0, 0.6), (1.2, 0.4), (1.5, 0.2)]
 TARIHSEL_UST = {"fk": 50.0, "fd_favok": 30.0, "pddd": None}
 MIN_TARIHSEL_YIL = 2
 ETIKET = {"fk": "F/K", "fd_favok": "FD/FAVÖK", "pddd": "PD/DD"}
+EKSIK_ORAN = 0.25  # eksik kalemler puan evreninin bu oranını aşarsa "Yetersiz veri"
 MIN_SEKTOR_SIRKET = 8   # 3.5: daha az rakip varsa sektör kıyası yapılmaz
 MIN_SEKTOR_KARLI = 5    # 3.6: kâr eden rakip sayısı bundan azsa ROE sektör kıyası yapılmaz
 DUSUK_HALKA_ACIKLIK = 15.0
@@ -229,12 +230,13 @@ def puanla(d):
     ty = d.get("temettu_yil_5")
     kalemler.append(("İstikrar", "Temettü sürekliliği", 4, None if ty is None else TEMETTU.get(int(ty), 0.0), False, "temettu"))
 
-    kazanilan = mevcut = eksik = 0.0
+    kazanilan = mevcut = eksik = evren = 0.0
     satirlar = []
     for grup, ad, maks, y, fin_haric, anahtar in kalemler:
         if finansal and fin_haric:
             satirlar.append((grup, ad, maks, "finansal şirket – hariç"))
             continue
+        evren += maks  # şirkete uygulanan puan evreni (finansalda hesaplanmayan kalemler dışarıda)
         if anahtar in haric:
             satirlar.append((grup, ad, maks, f"hariç ({haric[anahtar]})"))
             continue
@@ -378,9 +380,12 @@ def puanla(d):
     sinirlar = [s for s in sinirlar if s]
     notlar.extend(s[0] for s in sinirlar)
     sonuc = {"kod": d.get("kod"), "satirlar": satirlar, "notlar": notlar}
-    if not finansal and eksik > 25:
+    # Eksik veri eşiği: puan evreninin %25'i (sanayide 100 → 25 puan, finansal şirkette 48 → 12 puan).
+    # Finansalda hesaplanmayan kalemler eksik sayılmaz; eşik yalnızca bulunamayan veriler içindir.
+    esik = evren * EKSIK_ORAN
+    if eksik > esik:
         sonuc.update(toplam=None, bant="Değerlendirilemez" if hukuki else "Yetersiz veri", vetolar=[], veto_kosullari=[])
-        notlar.append(f"Eksik kalemlerin ağırlığı {eksik:g} puan (> 25); puan verilmedi.")
+        notlar.append(f"Eksik kalemlerin ağırlığı {eksik:g} puan (> {esik:g}, puan evreni {evren:g} puanın %25'i); puan verilmedi.")
         return sonuc
     if finansal:
         notlar.append("Finansal şirket: FD/FAVÖK, Piotroski, SNA ve Net borç/FAVÖK hariç; kalan puan 100'e ölçeklendi.")

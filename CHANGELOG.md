@@ -1,5 +1,11 @@
 # Değişiklik günlüğü
 
+## 3.3.1 – 29 Kasım 2026
+Eksik veri eşiği finansal şirketlere de uygulanıyor. 14 hissenin puanı ve bandı aynı (test girdisinde eşiği aşan şirket yok).
+- Eksik veri eşiği oransal oldu: bulunamayan kalemler şirkete uygulanan puan evreninin %25'ini aşarsa sonuç "Yetersiz veri". Sanayi şirketlerinde evren 100 puan, eşik eskisi gibi 25 puan. Finansal şirketlerde (banka, sigorta, faktoring, leasing, banka konsolide eden holding) hesaplanmayan FD/FAVÖK, Piotroski, SNA ve Net borç/FAVÖK (52 puan) evrenden baştan çıkıyor; evren 48 puan, eşik 12 puan.
+- Eski betik finansal şirketlerde eşiği hiç uygulamıyordu: F/K, PD/DD ve ROE bulunamayan bir banka yalnızca kâr istikrarı ve temettü kalemleriyle (10 puan) 100'e ölçeklenip "Güçlü aday" çıkabiliyordu. Artık "Yetersiz veri".
+- README ve SKILL.md'de hesaplanmayan kalemlerin eksik veri sayılmadığı açıkça yazıldı. Bankalarda 52 puanın 25 puan eşiğini aştığı, bu yüzden her bankanın "Yetersiz veri" olması gerektiği yönündeki okuma yanlıştı: betik bu kalemleri hiçbir zaman eksik saymadı.
+
 ## 3.3.0 – 28 Kasım 2026
 ARSAN (Arsan Holding) analizinde bulunan açıklar. 14 hissenin puanı ve bandı aynı (test girdisinde yeni alanlar yok); ARSAN 41 → 43, bant aynı (Fırsat yok).
 - İmtiyaz kuralı (adım 4, serbest nakit akışı): diğer yatırım çıkışlarından şirket ve pay alımları (kontrol edinimi, bağlı ortaklıkta ilave pay, iştirak pay alımı) da düşülüyor. Finansal yatırım düzeltmesi bilançodaki artışla Fintables'taki türev ve finansal varlık alımı satırlarından büyük olanı. ARSAN'da 637 milyon TL'lik bağlı ortaklık pay alımı ve 299 milyon TL'lik türev çıkışı kuralı tetikleyip SNA verimini %1,0 yerine −%15,9 gösteriyordu. Şirket alımları olağan yolda da SNA'ya girmiyor. TAVHL'de son 12 ayda bu satırlar boş; etkilenmedi.

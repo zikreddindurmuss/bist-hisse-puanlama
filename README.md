@@ -65,7 +65,7 @@ Kısaca: "Şirket asıl işinden şu an zarar ediyor; tablolardaki kârın tamam
 | İstikrar (10) | Kâr istikrarı | 6 | Son 5 tam yılın kaçında kâr edildi |
 | | Temettü sürekliliği | 4 | Aynı 5 yılın kaçının kârından nakit temettü dağıtıldı |
 
-Bütün eşikler [`SKILL.md`](SKILL.md) dosyasında ve betikte yazılıdır. Güncel sürüm: **v3.3.0** ([değişiklik günlüğü](CHANGELOG.md)).
+Bütün eşikler [`SKILL.md`](SKILL.md) dosyasında ve betikte yazılıdır. Güncel sürüm: **v3.3.1** ([değişiklik günlüğü](CHANGELOG.md)).
 
 ## Bantlar ve vetolar
 
@@ -111,7 +111,7 @@ Toplam puan ne olursa olsun:
 19. **Dönem içi seyrelme:** Son tam yıldan sonra bedelli artırım veya dönüştürmeyle pay sayısı arttıysa Piotroski'nin 7. testi başarısız sayılır.
 20. **Halka açıklık:** Halka açıklık %15'in altındaysa likidite notu verilir.
 
-Ayrıca banka, sigorta, faktoring ve leasing şirketlerinde ve banka konsolide eden holdinglerde (ör. Koç, Sabancı) FD/FAVÖK, Piotroski, SNA ve Net borç/FAVÖK hesaplanmaz; kalan puan 100'e ölçeklenir. Holdinglerde solo net nakit ve net aktif değer iskontosu bilgi olarak raporlanır. Eksik veriler tahmin edilmez: eksik kalemler 25 puanı aşmıyorsa kalan puan ölçeklenir, aşıyorsa sonuç "Yetersiz veri" olur.
+Ayrıca banka, sigorta, faktoring ve leasing şirketlerinde ve banka konsolide eden holdinglerde (ör. Koç, Sabancı) FD/FAVÖK, Piotroski, SNA ve Net borç/FAVÖK hesaplanmaz; kalan puan 100'e ölçeklenir. Holdinglerde solo net nakit ve net aktif değer iskontosu bilgi olarak raporlanır. Bu hesaplanmayan kalemler eksik veri sayılmaz. Eksik veriler tahmin edilmez: bulunamayan kalemler şirkete uygulanan puan evreninin %25'ini (sanayi şirketlerinde 100 üzerinden 25 puan, finansal şirketlerde kalan 48 puan üzerinden 12 puan) aşmıyorsa kalan puan ölçeklenir, aşıyorsa sonuç "Yetersiz veri" olur.
 
 ## Kurulum
 
